@@ -225,6 +225,77 @@
   display: none;
 }
 
+/* ===== Full-Site Live Kinetic Motion Layer ===== */
+@keyframes floatOrbA {
+  0%, 100% { translate: 0px 0px; }
+  50% { translate: 36px 28px; }
+}
+@keyframes floatOrbB {
+  0%, 100% { translate: 0px 0px; }
+  50% { translate: -42px -30px; }
+}
+@keyframes floatOrbC {
+  0%, 100% { translate: 0px 0px; }
+  50% { translate: 28px -34px; }
+}
+.live-orb-a { animation: floatOrbA 14s ease-in-out infinite; }
+.live-orb-b { animation: floatOrbB 18s ease-in-out infinite; }
+.live-orb-c { animation: floatOrbC 16s ease-in-out infinite; }
+
+@keyframes moteRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  15% { opacity: 0.45; }
+  50% { transform: translateY(-55vh) translateX(18px) scale(1.1); }
+  85% { opacity: 0.3; }
+  100% {
+    transform: translateY(-112vh) translateX(-14px) scale(0.7);
+    opacity: 0;
+  }
+}
+.live-mote {
+  animation-name: moteRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes marqueeLoop {
+  from { transform: translateX(0%); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeLoop 22s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Scroll-triggered reveal choreography */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(26px) scale(0.975);
+  transition:
+    opacity 540ms var(--ease-out),
+    transform 540ms var(--ease-out);
+}
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Interactive 3D tilt card */
+.motion-card {
+  transition: transform 220ms var(--ease-out);
+  will-change: transform;
+}
+.motion-card:active {
+  transform: scale(0.97) !important;
+}
+
 /* Reduced motion: snap straight to end state */
 @media (prefers-reduced-motion: reduce) {
   html {

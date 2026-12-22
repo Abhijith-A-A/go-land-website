@@ -3,6 +3,7 @@ import { HeroLane } from '../components/HeroLane';
 import { CountdownBanner } from '../components/CountdownBanner';
 import { BrushDivider } from '../components/BrushDivider';
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder';
+import { MotionCard, Reveal } from '../components/MotionCard';
 import { homePriceHighlights, packages } from '../data/prices';
 import type { PageId } from '../data/nav';
 
@@ -112,50 +113,82 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       </section>
 
       {/* Opening Summer 2028 Banner */}
-      <CountdownBanner lang={lang} />
+      <Reveal>
+        <CountdownBanner lang={lang} />
+      </Reveal>
+
+      {/* Full-bleed Kinetic Activity Marquee Ribbon */}
+      <div
+        className="overflow-hidden -mx-4 sm:mx-0 sm:rounded-full bg-[#1F1B17] border-y sm:border border-[#D9A441]/35 py-3 text-[#F7F1E5]"
+        dir="ltr"
+        aria-hidden="true"
+      >
+        <div className="marquee-track font-display text-sm sm:text-base font-extrabold tracking-widest uppercase">
+          {Array.from({ length: 2 }).map((_, copyIdx) => (
+            <div key={copyIdx} className="flex items-center gap-6 px-3">
+              <span>BOWL</span>
+              <span className="text-[#D9A441]">•</span>
+              <span>PLAY</span>
+              <span className="text-[#C86D2D]">•</span>
+              <span>VR ARENA</span>
+              <span className="text-[#38BDF8]">•</span>
+              <span>LASER TAG</span>
+              <span className="text-[#A855F7]">•</span>
+              <span>EAT</span>
+              <span className="text-[#D9A441]">•</span>
+              <span>COMPETE</span>
+              <span className="text-[#C86D2D]">•</span>
+              <span>REPEAT</span>
+              <span className="text-[#D9A441]">•</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <BrushDivider />
 
       {/* Four Activity Pillars */}
       <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
-            {lang === 'en' ? 'Pick a lane.' : 'בחרו פעילות.'}
-          </h2>
-          <p className="mt-1 text-base text-[#655548]">
-            {lang === 'en'
-              ? 'All of them are inside the same warm building, with the same great food.'
-              : 'כולן נמצאות באותו מבנה חם ומזמין, עם אותו אוכל מעולה.'}
-          </p>
-        </div>
+        <Reveal>
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
+              {lang === 'en' ? 'Pick a lane.' : 'בחרו פעילות.'}
+            </h2>
+            <p className="mt-1 text-base text-[#655548]">
+              {lang === 'en'
+                ? 'All of them are inside the same warm building, with the same great food.'
+                : 'כולן נמצאות באותו מבנה חם ומזמין, עם אותו אוכל מעולה.'}
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {pillars.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => onNavigate(p.id)}
-              className={`pressable group text-start rounded-[24px] bg-[#EDE2CE] border border-[#5A3D28]/15 p-3 shadow-xs hover:bg-[#E2D2B5] flex flex-col gap-3 ${
-                p.accent === 'vr' || p.accent === 'laser' ? 'iris-reveal' : ''
-              }`}
-            >
-              <PhotoPlaceholder
-                label={p.title}
-                sublabel="Swap venue photo"
-                accent={p.accent}
-                aspect="video"
-              />
-              <div className="px-1.5 pb-1 flex-1 flex flex-col justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[#1F1B17]">{p.title}</h3>
-                  <p className="mt-1 text-sm text-[#655548]">{p.copy}</p>
+          {pillars.map((p, idx) => (
+            <Reveal key={p.id} delay={idx * 70}>
+              <MotionCard
+                onClick={() => onNavigate(p.id)}
+                className={`group h-full text-start rounded-[24px] bg-[#EDE2CE] border border-[#5A3D28]/15 p-3 shadow-xs hover:bg-[#E2D2B5] flex flex-col gap-3 ${
+                  p.accent === 'vr' || p.accent === 'laser' ? 'iris-reveal' : ''
+                }`}
+              >
+                <PhotoPlaceholder
+                  label={p.title}
+                  sublabel="Swap venue photo"
+                  accent={p.accent}
+                  aspect="video"
+                />
+                <div className="px-1.5 pb-1 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#1F1B17]">{p.title}</h3>
+                    <p className="mt-1 text-sm text-[#655548]">{p.copy}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C86D2D]">
+                    {lang === 'en' ? 'Explore' : 'לפרטים'}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C86D2D]">
-                  {lang === 'en' ? 'Explore' : 'לפרטים'}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
-                </span>
-              </div>
-            </button>
+              </MotionCard>
+            </Reveal>
           ))}
         </div>
       </section>

@@ -4,6 +4,7 @@ import { mainNav, secondaryNav, type PageId } from '../data/nav';
 import { siteConfig } from '../data/siteConfig';
 import { Logo } from './Logo';
 import { CountdownBanner } from './CountdownBanner';
+import { LiveBackground } from './LiveBackground';
 
 interface LayoutProps {
   page: PageId;
@@ -33,7 +34,8 @@ export function Layout({ page, lang, onNavigate, onToggleLang, children }: Layou
   };
 
   return (
-    <div className="min-h-[100svh] flex flex-col">
+    <div className="relative min-h-[100svh] flex flex-col">
+      <LiveBackground />
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 bg-[#F7F1E5]/92 backdrop-blur-md border-b border-[#5A3D28]/15">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between px-4 gap-3">
