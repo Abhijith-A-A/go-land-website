@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+:root {
+  /* Warm Golan Mountain Lodge palette */
+  --lodge-cream: #f7f1e5;
+  --lodge-sand: #ede2ce;
+  --lodge-sand-deep: #e2d2b5;
+  --lodge-basalt: #1f1b17;
+  --lodge-basalt-soft: #2e2721;
+  --lodge-timber: #5a3d28;
+  --lodge-amber: #c86d2d;
+  --lodge-amber-dark: #a6551e;
+  --lodge-olive: #2e4d36;
+  --lodge-gold: #d9a441;
+  --lodge-ink: #2b231d;
+  --lodge-muted: #655548;
+
+  /* Scoped neon accents (VR & Laser Tag framed badges only) */
+  --neon-vr: #38bdf8;
+  --neon-laser: #a855f7;
+
+  /* Motion curves (emil-design-eng / animate) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Fonts */
+  --font-display: 'Rubik', system-ui, sans-serif;
+  --font-body: 'Assistant', system-ui, sans-serif;
+  --font-script: 'Caveat', 'Rubik', cursive;
+}
+
+@layer base {
+  html {
+    background-color: var(--lodge-cream);
+    color: var(--lodge-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: hidden;
+    background-color: var(--lodge-cream);
+    /* Subtle handmade lodge grain (SVG noise-free radial warmth) */
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(217, 164, 65, 0.08), transparent 36%),
+      radial-gradient(circle at 88% 22%, rgba(46, 77, 54, 0.06), transparent 32%);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--lodge-basalt);
+    letter-spacing: -0.015em;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--lodge-amber);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* Always keep GO.Land in LTR reading order inside RTL text */
+.brand-lock {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Subtle wood-grain texture surface */
+.wood-surface {
+  background-color: var(--lodge-basalt);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 2px,
+    transparent 2px,
+    transparent 14px
+  );
+}
+
+/* Tactile press feedback (emil-design-eng) */
+.pressable {
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Page entrance transition */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.page-enter {
+  animation: pageEnter 340ms var(--ease-out) both;
+}
+
+/* Rolling bowling ball animation for interactive SVG hero */
+@keyframes rollBall {
+  0% {
+    transform: translateX(-180px) translateY(0px) scale(1.18) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  72% {
+    transform: translateX(74px) translateY(-10px) scale(0.76) rotate(540deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(108px) translateY(-14px) scale(0.68) rotate(720deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes pinScatterLeft {
+  0%, 66% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-18px, -14px) rotate(-38deg); }
+}
+@keyframes pinScatterRight {
+  0%, 68% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(20px, -10px) rotate(42deg); }
+}
+@keyframes pinScatterCenter {
+  0%, 65% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(6px, -22px) rotate(18deg); }
+}
+
+.hero-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rollBall 2.2s var(--ease-out) forwards;
+}
+.hero-pin-l {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinScatterLeft 2.2s var(--ease-out) forwards;
+}
+.hero-pin-r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinScatterRight 2.2s var(--ease-out) forwards;
+}
+.hero-pin-c {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinScatterCenter 2.2s var(--ease-out) forwards;
+}
+
+/* Circular iris reveal on scoped VR / Laser Tag framed portals */
+@keyframes irisReveal {
+  from {
+    clip-path: circle(72% at 50% 50%);
+    opacity: 0.85;
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+    opacity: 1;
+  }
+}
+.iris-reveal {
+  animation: irisReveal 460ms var(--ease-out) both;
+}
+
+/* Bottom sheet drawer animation */
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.sheet-enter {
+  animation: sheetSlideUp 320ms var(--ease-drawer) both;
+}
+.backdrop-enter {
+  animation: backdropFade 220ms var(--ease-out) both;
+}
+
+/* Scroll progress rail */
+.scroll-rail {
+  transform-origin: left center;
+}
+[dir='rtl'] .scroll-rail {
+  transform-origin: right center;
+}
+
+/* Horizontal snap strip with hidden scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reduced motion: snap straight to end state */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
