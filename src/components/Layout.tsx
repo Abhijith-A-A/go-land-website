@@ -4,7 +4,7 @@ import { mainNav, secondaryNav, type PageId } from '../data/nav';
 import { siteConfig } from '../data/siteConfig';
 import { Logo } from './Logo';
 import { CountdownBanner } from './CountdownBanner';
-import { LiveBackground } from './LiveBackground';
+import { ScrollScene3D } from './ScrollScene3D';
 
 interface LayoutProps {
   page: PageId;
@@ -34,8 +34,8 @@ export function Layout({ page, lang, onNavigate, onToggleLang, children }: Layou
   };
 
   return (
-    <div className="relative min-h-[100svh] flex flex-col">
-      <LiveBackground />
+    <div className="relative min-h-[100svh] flex flex-col bg-[#1F1711]/75">
+      <ScrollScene3D />
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 bg-[#F7F1E5]/92 backdrop-blur-md border-b border-[#5A3D28]/15">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between px-4 gap-3">
@@ -103,7 +103,10 @@ export function Layout({ page, lang, onNavigate, onToggleLang, children }: Layou
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 pt-5 pb-28 lg:pb-14">
-        <div key={page} className="page-enter">
+        <div
+          key={page}
+          className="page-enter rounded-[32px] bg-[#F7F1E5]/88 backdrop-blur-md border border-[#D9A441]/25 p-5 sm:p-8 shadow-2xl"
+        >
           {children}
         </div>
       </main>
