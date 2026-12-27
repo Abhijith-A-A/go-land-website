@@ -1,170 +1,133 @@
-import { useEffect } from 'react';
-import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import type { PageId } from '../data/nav';
+import { renderWithBrand } from './Brand';
 
 export interface DrawerPayload {
   id: string;
-  pageId: PageId;
-  badge: string;
   title: string;
   subtitle: string;
   description: string;
-  highlights: string[];
-  priceTag?: string;
   image: string;
   imageAlt: string;
-  accent: 'warm' | 'vr' | 'laser' | 'olive';
+  highlights: string[];
   ctaLabel: string;
+  ctaPage: PageId;
+  tone: 'ember' | 'pine' | 'clay' | 'gold';
 }
 
 interface DetailDrawerProps {
   item: DrawerPayload | null;
-  onClose: () => void;
   lang: 'en' | 'he';
+  onClose: () => void;
   onNavigate: (page: PageId) => void;
 }
 
-export function DetailDrawer({ item, onClose, lang, onNavigate }: DetailDrawerProps) {
-  const dragControls = useDragControls();
-  useEffect(() => {
-    if (!item) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [item, onClose]);
+export function DetailDrawer({ item, lang, onClose, onNavigate }: DetailDrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const accentBorder =
-    item?.accent === 'vr'
-      ? 'border-[#38BDF8]/50'
-      : item?.accent === 'laser'
-        ? 'border-[#A855F7]/50'
-        : item?.accent === 'olive'
-          ? 'border-[#2E4D36]/40'
-          : 'border-[#D9A441]/40';
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (item && !dialog.open) {
+      dialog.showModal();
+    } else if (!item && dialog.open) {
+      dialog.close();
+    }
+  }, [item]);
+
+  const toneBadge = {
+    ember: 'bg-ember text-white',
+    pine: 'bg-pine text-ink-inverse',
+    clay: 'bg-laser text-ink-inverse',
+    gold: 'bg-gold text-inverse',
+  };
 
   return (
-    <AnimatePresence>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="detail-drawer-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      className="gl-dialog fixed inset-0 w-full h-full m-0"
+    >
       {item && (
-        <div
-          className="fixed inset-0 z-[75] flex items-end lg:items-stretch justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label={item.title}
-        >
-          {/* Scrim */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-[#140F0B]/68 backdrop-blur-xs"
-          />
-
-          {/* Panel: bottom sheet on mobile, side drawer on desktop */}
-          <motion.div
-            initial={{ y: 40, x: 0, opacity: 0.85 }}
-            animate={{ y: 0, x: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            drag="y"
-            dragControls={dragControls}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 260 }}
-            dragElastic={{ top: 0.04, bottom: 0.55 }}
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 110 || info.velocity.y > 480) onClose();
-            }}
-            className={`relative z-10 w-full max-h-[88svh] lg:max-h-none lg:h-full lg:max-w-[460px] overflow-y-auto rounded-t-[28px] lg:rounded-t-none lg:rounded-s-[28px] bg-[#F7F1E5] border-t lg:border-t-0 lg:border-s border-[#5A3D28]/20 elev-3 flex flex-col`}
-          >
-            {/* Mobile drag handle */}
-            <div
-              onPointerDown={(e) => dragControls.start(e)}
-              className="lg:hidden flex justify-center pt-3 pb-2 touch-none cursor-grab active:cursor-grabbing"
-            >
-              <span className="h-1.5 w-12 rounded-full bg-[#5A3D28]/25" />
-            </div>
-
-            <div className={`relative aspect-[16/10] w-full overflow-hidden border-b-2 ${accentBorder} shrink-0`}>
-              <img src={item.image} alt={item.imageAlt} className="h-full w-full object-cover" />
-              <div className="card-scrim absolute inset-0" />
+        <div className="pointer-events-none flex h-full w-full items-end sm:items-stretch sm:justify-end">
+          <div className="pointer-events-auto flex max-h-[90svh] sm:max-h-none w-full sm:w-full sm:max-w-lg flex-col overflow-y-auto rounded-t-2xl sm:rounded-none sm:rounded-s-2xl bg-elevated text-ink shadow-elev-2">
+            <div className="relative aspect-[2000/1116] w-full shrink-0 overflow-hidden bg-inverse">
+              <img
+                src={item.image}
+                alt={item.imageAlt}
+                width={2000}
+                height={1116}
+                className="h-full w-full object-cover"
+              />
               <button
                 type="button"
+                autoFocus
                 onClick={onClose}
                 aria-label={lang === 'en' ? 'Close details' : 'סגור פרטים'}
-                className="pressable absolute top-3 end-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#1F1B17]/80 text-[#F7F1E5] backdrop-blur-xs hover:bg-[#1F1B17]"
+                className="pressable absolute top-4 end-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/85 text-ink-inverse shadow-elev-1 hover:bg-inverse"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
-              <div className="absolute bottom-3 start-4 end-4 text-[#F7F1E5]">
-                <span className="inline-flex rounded-full bg-[#1F1B17]/75 px-3 py-1 text-[11px] font-bold tracking-wide text-[#D9A441] backdrop-blur-xs">
-                  {item.badge}
-                </span>
-                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#F7F1E5]">
-                  {item.title}
-                </h2>
-              </div>
             </div>
 
-            <div className="flex-1 p-5 sm:p-6 space-y-5">
-              <div>
-                <p className="font-script text-2xl text-[#C86D2D]">{item.subtitle}</p>
-                <p className="mt-2 text-base text-[#2B231D] leading-relaxed">{item.description}</p>
+            <div className="flex flex-1 flex-col gap-5 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+              <div className="space-y-2">
+                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${toneBadge[item.tone]}`}>
+                  {renderWithBrand(item.subtitle, item.tone !== 'gold')}
+                </span>
+                <h2 id="detail-drawer-title" className="font-display text-2xl font-extrabold text-ink">
+                  {renderWithBrand(item.title)}
+                </h2>
+                <p className="text-base text-muted leading-relaxed">
+                  {renderWithBrand(item.description)}
+                </p>
               </div>
 
-              {item.priceTag && (
-                <div className="rounded-2xl bg-[#EDE2CE] hairline-card px-4 py-3 flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#655548]">
-                    {lang === 'en' ? 'Pricing' : 'מחיר'}
-                  </span>
-                  <span className="font-display text-base font-extrabold text-[#2E4D36]">
-                    {item.priceTag}
-                  </span>
-                </div>
-              )}
-
-              <ul className="space-y-2.5">
-                {item.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-[#2B231D]">
-                    <span className="mt-1.5 h-2 w-2 rounded-full bg-[#C86D2D] shrink-0" />
-                    <span>{h}</span>
+              <ul className="space-y-2 border-t border-hairline pt-4">
+                {item.highlights.map((h) => (
+                  <li
+                    key={h}
+                    className="flex items-start gap-3 text-sm font-medium text-ink"
+                  >
+                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-ember" aria-hidden="true" />
+                    <span>{renderWithBrand(h)}</span>
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <div className="border-t border-[#5A3D28]/12 bg-[#EDE2CE]/65 p-4 sm:p-5 flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = item.pageId;
-                  onClose();
-                  onNavigate(target);
-                }}
-                className="pressable flex-1 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#C86D2D] px-5 text-sm font-bold text-[#F7F1E5] hover:bg-[#A6551E]"
-              >
-                <span>{item.ctaLabel}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="pressable inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#5A3D28]/25 bg-[#F7F1E5] px-5 text-sm font-bold text-[#1F1B17]"
-              >
-                {lang === 'en' ? 'Keep browsing' : 'המשך לגלוש'}
-              </button>
+              <div className="mt-auto flex flex-wrap gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const dest = item.ctaPage;
+                    onClose();
+                    onNavigate(dest);
+                  }}
+                  className="pressable inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
+                >
+                  <span>{item.ctaLabel}</span>
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="pressable min-h-12 rounded-full bg-container px-5 text-sm font-bold text-ink hover:bg-container-high"
+                >
+                  {lang === 'en' ? 'Close' : 'סגור'}
+                </button>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </dialog>
   );
 }

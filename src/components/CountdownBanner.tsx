@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cake, CheckCircle2, Sparkles } from 'lucide-react';
+import { AlertCircle, Cake, CheckCircle2 } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { EASE_OUT } from './MotionPrimitives';
 import { useToast } from './ToastProvider';
@@ -20,6 +20,7 @@ function getTimeLeft() {
 }
 
 export function CountdownBanner({ lang, compact = false }: CountdownBannerProps) {
+  const idPrefix = useId();
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
   const [open, setOpen] = useState(false);
   const [birthdayClub, setBirthdayClub] = useState(false);
@@ -39,9 +40,9 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
   if (!siteConfig.openingBanner.enabled) return null;
 
   const errors = {
-    name: !name.trim() ? (lang === 'en' ? 'Please enter your name.' : 'נא להזין שם.') : '',
+    name: !name.trim() ? (lang === 'en' ? 'Please enter your name.' : 'נא להזין שם מלא.') : '',
     email:
-      !email.trim() || !email.includes('@')
+      !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ? lang === 'en'
           ? 'Enter a valid email address.'
           : 'נא להזין כתובת אימייל תקינה.'
@@ -54,10 +55,21 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
         : '',
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTouched({ name: true, email: true, phone: true });
-    if (errors.name || errors.email || errors.phone) return;
+    if (errors.name) {
+      document.getElementById(`${idPrefix}-name`)?.focus();
+      return;
+    }
+    if (errors.email) {
+      document.getElementById(`${idPrefix}-email`)?.focus();
+      return;
+    }
+    if (errors.phone) {
+      document.getElementById(`${idPrefix}-phone`)?.focus();
+      return;
+    }
     setSubmitted(true);
     showToast({
       message:
@@ -68,53 +80,78 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
     });
   };
 
+  const months =
+    lang === 'en'
+      ? [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December',
+        ]
+      : [
+          'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
+          'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר',
+        ];
+
   return (
     <section
-      className={`wood-surface relative overflow-hidden rounded-[24px] border border-[#D9A441]/30 text-[#F7F1E5] ${
-        compact ? 'p-4' : 'p-5 sm:p-6'
+      aria-labelledby={`${idPrefix}-heading`}
+      className={`surface-dark scoreboard-dot-grid relative overflow-hidden rounded-2xl border border-hairline-inverse text-ink-inverse ${
+        compact ? 'p-5' : 'p-6 sm:p-8'
       }`}
     >
-      <div className="dot-grid-light pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
-      <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D9A441]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{siteConfig.openingBanner.headline[lang]}</span>
-          </div>
-          <p className="mt-1 text-sm sm:text-base text-[#F7F1E5]/90">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-xl space-y-2">
+          <h2
+            id={`${idPrefix}-heading`}
+            className={`font-display font-extrabold text-gold ${
+              compact ? 'text-2xl' : 'text-3xl'
+            }`}
+          >
+            {siteConfig.openingBanner.headline[lang]}
+          </h2>
+          <p className="text-base text-ink-inverse-muted">
             {siteConfig.openingBanner.subtext[lang]}
           </p>
         </div>
 
-        {/* Bowling scoreboard style countdown */}
-        <div className="flex items-center gap-2" dir="ltr" aria-label="Countdown to opening">
+        {/* Bowling scoreboard-style countdown */}
+        <div
+          className="flex flex-wrap items-center gap-3"
+          dir="ltr"
+          aria-label={lang === 'en' ? 'Countdown to Summer 2028 opening' : 'ספירה לאחור לפתיחה בקיץ 2028'}
+        >
           {[
-            { label: lang === 'en' ? 'DAYS' : 'ימים', value: timeLeft.days },
-            { label: lang === 'en' ? 'HRS' : 'שעות', value: timeLeft.hours },
-            { label: lang === 'en' ? 'MIN' : 'דקות', value: timeLeft.minutes },
+            { label: lang === 'en' ? 'Days' : 'ימים', value: timeLeft.days },
+            { label: lang === 'en' ? 'Hours' : 'שעות', value: timeLeft.hours },
+            { label: lang === 'en' ? 'Min' : 'דקות', value: timeLeft.minutes },
           ].map((u) => (
             <div
               key={u.label}
-              className="min-w-[58px] rounded-xl bg-[#120F0C] border border-[#D9A441]/35 px-2.5 py-2 text-center"
+              className="min-w-20 rounded-md bg-inverse-elev border border-hairline-inverse px-4 py-3 text-center"
             >
-              <div className="font-display text-lg sm:text-xl font-extrabold leading-none text-[#D9A441] tabular-nums">
+              <div className="font-display text-2xl font-extrabold leading-none text-gold tabular">
                 {String(u.value).padStart(2, '0')}
               </div>
-              <div className="mt-1 text-[10px] tracking-wider text-[#F7F1E5]/70">{u.label}</div>
+              <div className="mt-1 text-xs font-semibold text-ink-inverse-muted">
+                {u.label}
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       {!open && !submitted && (
-        <div className="relative z-10">
+        <div className="mt-6">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="pressable mt-4 inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#C86D2D] px-5 py-2.5 text-sm font-bold text-[#F7F1E5] hover:bg-[#A6551E]"
+            className="pressable inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
           >
-            <Cake className="h-4 w-4" />
-            {lang === 'en' ? 'Join our list & Birthday Club' : 'הצטרפו לרשימה ולמועדון ימי ההולדת'}
+            <Cake className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {lang === 'en'
+                ? 'Join our list & Birthday Club'
+                : 'הצטרפו לרשימה ולמועדון ימי ההולדת'}
+            </span>
           </button>
         </div>
       )}
@@ -126,95 +163,159 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
             noValidate
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: EASE_OUT }}
-            className="relative z-10 mt-4 grid gap-3 sm:grid-cols-2"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: EASE_OUT }}
+            className="mt-6 grid gap-4 sm:grid-cols-2 border-t border-hairline-inverse pt-6"
           >
-            <label className="block text-xs font-semibold text-[#F7F1E5]/90">
-              {lang === 'en' ? 'Name' : 'שם'}
+            <div className="space-y-2">
+              <label htmlFor={`${idPrefix}-name`} className="block text-sm font-semibold text-ink-inverse">
+                {lang === 'en' ? 'Full name *' : 'שם מלא *'}
+              </label>
               <input
-                required
+                id={`${idPrefix}-name`}
+                name="name"
                 type="text"
+                autoComplete="name"
+                enterKeyHint="next"
+                required
                 value={name}
+                aria-invalid={touched.name && Boolean(errors.name)}
+                aria-describedby={touched.name && errors.name ? `${idPrefix}-name-err` : undefined}
                 onBlur={() => setTouched((t) => ({ ...t, name: true }))}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-xl bg-[#F7F1E5] px-3 text-sm text-[#1F1B17]"
+                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
               />
               {touched.name && errors.name && (
-                <span className="mt-1 block text-xs text-[#FCD34D]">{errors.name}</span>
+                <p id={`${idPrefix}-name-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.name}</span>
+                </p>
               )}
-            </label>
-            <label className="block text-xs font-semibold text-[#F7F1E5]/90">
-              {lang === 'en' ? 'Email' : 'אימייל'}
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor={`${idPrefix}-email`} className="block text-sm font-semibold text-ink-inverse">
+                {lang === 'en' ? 'Email address *' : 'כתובת אימייל *'}
+              </label>
               <input
-                required
+                id={`${idPrefix}-email`}
+                name="email"
                 type="email"
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="next"
+                required
                 value={email}
+                aria-invalid={touched.email && Boolean(errors.email)}
+                aria-describedby={touched.email && errors.email ? `${idPrefix}-email-err` : undefined}
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-xl bg-[#F7F1E5] px-3 text-sm text-[#1F1B17]"
+                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
               />
               {touched.email && errors.email && (
-                <span className="mt-1 block text-xs text-[#FCD34D]">{errors.email}</span>
+                <p id={`${idPrefix}-email-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.email}</span>
+                </p>
               )}
-            </label>
-            <label className="block text-xs font-semibold text-[#F7F1E5]/90">
-              {lang === 'en' ? 'Phone' : 'טלפון'}
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor={`${idPrefix}-phone`} className="block text-sm font-semibold text-ink-inverse">
+                {lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
+              </label>
               <input
-                required
+                id={`${idPrefix}-phone`}
+                name="tel"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                enterKeyHint="next"
+                required
+                dir="ltr"
                 value={phone}
+                aria-invalid={touched.phone && Boolean(errors.phone)}
+                aria-describedby={touched.phone && errors.phone ? `${idPrefix}-phone-err` : undefined}
                 onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-xl bg-[#F7F1E5] px-3 text-sm text-[#1F1B17]"
+                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field text-start"
               />
               {touched.phone && errors.phone && (
-                <span className="mt-1 block text-xs text-[#FCD34D]">{errors.phone}</span>
+                <p id={`${idPrefix}-phone-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.phone}</span>
+                </p>
               )}
-            </label>
-            <div className="flex flex-col justify-end">
-              <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[#F7F1E5] cursor-pointer">
+            </div>
+
+            <div className="flex items-end">
+              <label
+                htmlFor={`${idPrefix}-club`}
+                className="inline-flex min-h-12 w-full items-center gap-3 rounded-md bg-inverse-elev border border-hairline-inverse px-4 text-sm font-semibold text-ink-inverse cursor-pointer"
+              >
                 <input
+                  id={`${idPrefix}-club`}
+                  name="birthdayClub"
                   type="checkbox"
                   checked={birthdayClub}
                   onChange={(e) => setBirthdayClub(e.target.checked)}
-                  className="h-4 w-4 accent-[#D9A441]"
+                  className="h-5 w-5 accent-gold"
                 />
-                {lang === 'en' ? 'Join the Birthday Club' : 'הצטרפו למועדון ימי ההולדת'}
+                <span>
+                  {lang === 'en'
+                    ? 'Join the Birthday Club (optional)'
+                    : 'הצטרפו למועדון ימי ההולדת (אופציונלי)'}
+                </span>
               </label>
             </div>
+
             <AnimatePresence>
               {birthdayClub && (
-                <motion.label
-                  initial={{ opacity: 0, y: -6 }}
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  className="block text-xs font-semibold text-[#F7F1E5]/90 sm:col-span-2"
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  className="space-y-2 sm:col-span-2"
                 >
-                  {lang === 'en' ? "Child's birthday month" : 'חודש יום ההולדת של הילד/ה'}
-                  <input
-                    type="text"
-                    placeholder={lang === 'en' ? 'e.g. March' : 'למשל מרץ'}
+                  <label htmlFor={`${idPrefix}-month`} className="block text-sm font-semibold text-ink-inverse">
+                    {lang === 'en' ? "Child's birthday month" : 'חודש יום ההולדת של הילד/ה'}
+                  </label>
+                  <select
+                    id={`${idPrefix}-month`}
+                    name="birthdayMonth"
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="mt-1 w-full min-h-[44px] rounded-xl bg-[#F7F1E5] px-3 text-sm text-[#1F1B17]"
-                  />
-                </motion.label>
+                    className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
+                  >
+                    <option value="">
+                      {lang === 'en' ? 'Choose a month...' : 'בחרו חודש...'}
+                    </option>
+                    {months.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </motion.div>
               )}
             </AnimatePresence>
-            <div className="sm:col-span-2 flex flex-wrap gap-2 pt-1">
+
+            <div className="sm:col-span-2 flex flex-wrap gap-3 pt-2">
               <button
                 type="submit"
-                className="pressable min-h-[44px] rounded-full bg-[#C86D2D] px-6 text-sm font-bold text-[#F7F1E5] hover:bg-[#A6551E]"
+                className="pressable min-h-12 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
               >
-                {lang === 'en' ? 'Join the list' : 'הצטרפות'}
+                {lang === 'en' ? 'Join the list' : 'שליחה והצטרפות'}
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="pressable min-h-[44px] rounded-full border border-[#F7F1E5]/30 px-5 text-sm text-[#F7F1E5]/85"
+                className="pressable min-h-12 rounded-full border border-hairline-inverse px-6 text-sm font-semibold text-ink-inverse hover:bg-inverse-elev"
               >
-                {lang === 'en' ? 'Close' : 'סגור'}
+                {lang === 'en' ? 'Cancel' : 'ביטול'}
               </button>
             </div>
           </motion.form>
@@ -223,15 +324,17 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
 
       {submitted && (
         <motion.div
+          role="status"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative z-10 mt-4 flex items-center gap-2 rounded-xl bg-[#2E4D36] px-4 py-3 text-sm text-[#F7F1E5]"
+          transition={{ duration: 0.24, ease: EASE_OUT }}
+          className="mt-6 flex items-center gap-3 rounded-xl surface-pine-band px-5 py-4 text-sm font-medium text-ink-inverse"
         >
-          <CheckCircle2 className="h-5 w-5 text-[#D9A441] shrink-0" />
+          <CheckCircle2 className="h-5 w-5 text-gold shrink-0" aria-hidden="true" />
           <span>
             {lang === 'en'
-              ? `Thanks, ${name}! (Demo form — connects to ${siteConfig.contact.email})`
-              : `תודה, ${name}! (טופס הדגמה — מתחבר אל ${siteConfig.contact.email})`}
+              ? `Thanks, ${name}! This demo signup is ready to connect to ${siteConfig.contact.email}.`
+              : `תודה, ${name}! טופס ההרשמה מוכן לחיבור אל ${siteConfig.contact.email}.`}
           </span>
         </motion.div>
       )}

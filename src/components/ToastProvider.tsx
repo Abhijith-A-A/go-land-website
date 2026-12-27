@@ -1,20 +1,28 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Info, X } from 'lucide-react';
+import { EASE_OUT } from './MotionPrimitives';
 
-interface ToastItem {
-  id: number;
+export interface ToastInput {
   message: string;
   tone?: 'success' | 'info';
   actionLabel?: string;
   onAction?: () => void;
 }
 
-interface ToastContextValue {
-  showToast: (opts: Omit<ToastItem, 'id'>) => void;
+interface ToastItem extends ToastInput {
+  id: number;
 }
 
-const ToastContext = createContext<ToastContextValue | null>(null);
+interface ToastContextValue {
+  showToast: (toast: ToastInput) => void;
+}
+
+const ToastContext = createContext<ToastContextValue>({ showToast: () => {} });
+
+export function useToast() {
+  return useContext(ToastContext);
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -25,10 +33,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    (opts: Omit<ToastItem, 'id'>) => {
+    (input: ToastInput) => {
       const id = nextId.current++;
-      setToasts((prev) => [...prev.slice(-2), { ...opts, id }]);
-      window.setTimeout(() => dismiss(id), 3800);
+      setToasts((prev) => [...prev.slice(-2), { ...input, id }]);
+      window.setTimeout(() => dismiss(id), 4200);
     },
     [dismiss]
   );
@@ -37,45 +45,46 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div
+        role="status"
         aria-live="polite"
-        className="pointer-events-none fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:start-6 z-[70] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm"
+        aria-atomic="false"
+        className="pointer-events-none fixed inset-x-4 bottom-24 xl:bottom-8 xl:inset-x-auto xl:start-8 z-(--z-toast) flex flex-col gap-2 max-w-sm mx-auto xl:mx-0"
       >
-        <AnimatePresence mode="popLayout">
-          {toasts.map((toast) => (
+        <AnimatePresence initial={false}>
+          {toasts.map((t) => (
             <motion.div
-              key={toast.id}
-              layout
-              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              key={t.id}
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.95 }}
-              transition={{ type: 'spring', duration: 0.36, bounce: 0.16 }}
-              className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-[#1F1B17]/95 backdrop-blur-md border border-[#D9A441]/35 px-4 py-3 text-sm text-[#F7F1E5] elev-3"
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="pointer-events-auto surface-dark flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-ink-inverse shadow-elev-2"
             >
-              {toast.tone === 'info' ? (
-                <Info className="h-4.5 w-4.5 text-[#D9A441] shrink-0" />
+              {t.tone === 'info' ? (
+                <Info className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
               ) : (
-                <CheckCircle2 className="h-4.5 w-4.5 text-[#6EE7B7] shrink-0" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-vr-light" aria-hidden="true" />
               )}
-              <span className="flex-1 leading-snug">{toast.message}</span>
-              {toast.actionLabel && toast.onAction && (
+              <span className="flex-1 min-w-0">{t.message}</span>
+              {t.actionLabel && t.onAction && (
                 <button
                   type="button"
                   onClick={() => {
-                    toast.onAction?.();
-                    dismiss(toast.id);
+                    t.onAction?.();
+                    dismiss(t.id);
                   }}
-                  className="text-xs font-bold text-[#D9A441] hover:underline shrink-0"
+                  className="pressable shrink-0 rounded-full bg-gold px-3 py-1 text-xs font-bold text-inverse min-h-8"
                 >
-                  {toast.actionLabel}
+                  {t.actionLabel}
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => dismiss(toast.id)}
+                onClick={() => dismiss(t.id)}
                 aria-label="Dismiss notification"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#F7F1E5]/65 hover:bg-[#F7F1E5]/10 hover:text-[#F7F1E5] shrink-0"
+                className="pressable inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-inverse-muted hover:text-ink-inverse"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </motion.div>
           ))}
@@ -83,12 +92,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const ctx = useContext(ToastContext);
-  if (!ctx) {
-    throw new Error('useToast must be used within ToastProvider');
-  }
-  return ctx;
 }

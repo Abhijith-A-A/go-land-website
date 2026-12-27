@@ -9,21 +9,21 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ lang, currentLabel, onNavigate }: BreadcrumbsProps) {
   return (
-    <nav aria-label={lang === 'en' ? 'Breadcrumb' : 'פירורי לחם'} className="text-xs sm:text-sm">
-      <ol className="flex items-center gap-1.5 text-[#655548]">
+    <nav aria-label={lang === 'en' ? 'Breadcrumb' : 'מיקום באתר'} className="mb-4">
+      <ol className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted">
         <li>
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="font-semibold hover:text-[#C86D2D] transition-colors"
+            className="min-h-11 inline-flex items-center hover:text-ink underline-offset-4 hover:underline"
           >
             {lang === 'en' ? 'Home' : 'בית'}
           </button>
         </li>
         <li aria-hidden="true">
-          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180 opacity-60" />
+          <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
         </li>
-        <li aria-current="page" className="font-bold text-[#1F1B17]">
+        <li aria-current="page" className="font-bold text-ink">
           {currentLabel}
         </li>
       </ol>

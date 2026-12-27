@@ -1,22 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  Copy,
   Globe,
-  MapPin,
   MessageCircle,
+  Navigation,
   Pause,
   Phone,
   Play,
   Search,
-  Sparkles,
-  UtensilsCrossed,
   X,
 } from 'lucide-react';
-import { mainNav, secondaryNav, type PageId } from '../data/nav';
-import { mainItems, sidesAndDrinks } from '../data/menu';
+import { allNav, type PageId } from '../data/nav';
 import { siteConfig } from '../data/siteConfig';
-import { EASE_OUT } from './MotionPrimitives';
+import { Brand } from './Brand';
+import { useToast } from './ToastProvider';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -28,14 +26,13 @@ interface CommandPaletteProps {
   onToggleMotion: () => void;
 }
 
-interface CommandItem {
+interface ActionRow {
   id: string;
-  group: 'page' | 'menu' | 'action';
   label: string;
-  sublabel?: string;
-  keywords: string;
-  onSelect: () => void;
-  icon: 'page' | 'menu' | 'phone' | 'whatsapp' | 'map' | 'lang' | 'motion';
+  hint: string;
+  group: 'pages' | 'actions';
+  icon: typeof Search;
+  run: () => void;
 }
 
 export function CommandPalette({
@@ -47,284 +44,213 @@ export function CommandPalette({
   motionPaused,
   onToggleMotion,
 }: CommandPaletteProps) {
-  const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [query, setQuery] = useState('');
+  const { showToast } = useToast();
 
-  const items = useMemo<CommandItem[]>(() => {
-    const pages: CommandItem[] = [...mainNav, ...secondaryNav].map((item) => ({
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      setQuery('');
+      dialog.showModal();
+      inputRef.current?.focus();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const actions = useMemo<ActionRow[]>(() => {
+    const pageRows: ActionRow[] = allNav.map((item) => ({
       id: `page-${item.id}`,
-      group: 'page',
       label: item.label[lang],
-      sublabel: lang === 'en' ? 'Go to page' : 'מעבר לעמוד',
-      keywords: `${item.label.en} ${item.label.he} ${item.id}`,
-      icon: 'page',
-      onSelect: () => {
+      hint: lang === 'en' ? 'Page' : 'עמוד',
+      group: 'pages',
+      icon: ArrowRight,
+      run: () => {
         onNavigate(item.id);
         onClose();
       },
     }));
 
-    const food: CommandItem[] = [...mainItems, ...sidesAndDrinks].map((m, i) => ({
-      id: `menu-${i}`,
-      group: 'menu',
-      label: m.name[lang],
-      sublabel: `${m.price} • ${lang === 'en' ? 'Glatt Kosher' : 'גלאט כשר'}`,
-      keywords: `${m.name.en} ${m.name.he} food menu kosher ${m.price}`,
-      icon: 'menu',
-      onSelect: () => {
-        onNavigate('food-bar');
-        onClose();
-      },
-    }));
-
-    const actions: CommandItem[] = [
-      {
-        id: 'act-wa',
-        group: 'action',
-        label: lang === 'en' ? 'Message on WhatsApp' : 'הודעה בוואטסאפ',
-        sublabel: siteConfig.contact.phoneDisplay,
-        keywords: 'whatsapp chat message book',
-        icon: 'whatsapp',
-        onSelect: () => {
-          window.open(siteConfig.contact.whatsappHref, '_blank', 'noreferrer');
-          onClose();
-        },
-      },
+    const quickRows: ActionRow[] = [
       {
         id: 'act-call',
-        group: 'action',
         label: lang === 'en' ? 'Call GO.Land' : 'חייגו אל GO.Land',
-        sublabel: siteConfig.contact.phoneDisplay,
-        keywords: 'phone call tel number',
-        icon: 'phone',
-        onSelect: () => {
+        hint: siteConfig.contact.phoneDisplay,
+        group: 'actions',
+        icon: Phone,
+        run: () => {
           window.location.href = siteConfig.contact.phoneHref;
           onClose();
         },
       },
       {
+        id: 'act-wa',
+        label: 'WhatsApp',
+        hint: lang === 'en' ? 'Chat now' : 'שלחו הודעה',
+        group: 'actions',
+        icon: MessageCircle,
+        run: () => {
+          window.open(siteConfig.contact.whatsappHref, '_blank', 'noreferrer');
+          onClose();
+        },
+      },
+      {
         id: 'act-waze',
-        group: 'action',
-        label: lang === 'en' ? 'Open in Waze' : 'ניווט ב-Waze',
-        sublabel: siteConfig.contact.address[lang],
-        keywords: 'waze directions map katzrin delek mall',
-        icon: 'map',
-        onSelect: () => {
+        label: lang === 'en' ? 'Navigate with Waze' : 'ניווט ב-Waze',
+        hint: lang === 'en' ? 'Delek Mall, Katzrin' : 'קניון דלק, קצרין',
+        group: 'actions',
+        icon: Navigation,
+        run: () => {
           window.open(siteConfig.contact.wazeUrl, '_blank', 'noreferrer');
           onClose();
         },
       },
       {
+        id: 'act-copy',
+        label: lang === 'en' ? 'Copy address' : 'העתק כתובת',
+        hint: siteConfig.contact.address[lang],
+        group: 'actions',
+        icon: Copy,
+        run: () => {
+          navigator.clipboard?.writeText(siteConfig.contact.address[lang]).catch(() => {});
+          showToast({
+            message: lang === 'en' ? 'Address copied!' : 'הכתובת הועתקה!',
+            tone: 'success',
+          });
+          onClose();
+        },
+      },
+      {
         id: 'act-lang',
-        group: 'action',
-        label: lang === 'en' ? 'Switch to Hebrew (עברית RTL)' : 'Switch to English (LTR)',
-        keywords: 'language hebrew english rtl ltr',
-        icon: 'lang',
-        onSelect: () => {
+        label: lang === 'en' ? 'Switch to Hebrew (עברית)' : 'Switch to English (LTR)',
+        hint: lang === 'en' ? 'RTL' : 'LTR',
+        group: 'actions',
+        icon: Globe,
+        run: () => {
           onToggleLang();
           onClose();
         },
       },
       {
         id: 'act-motion',
-        group: 'action',
         label: motionPaused
           ? lang === 'en'
-            ? 'Resume ambient motion'
-            : 'הפעל אנימציות רקע'
+            ? 'Resume motion'
+            : 'הפעל תנועה'
           : lang === 'en'
-            ? 'Pause ambient motion'
-            : 'השהה אנימציות רקע',
-        keywords: 'motion animation pause play reduce',
-        icon: 'motion',
-        onSelect: () => {
+            ? 'Pause motion'
+            : 'השהה תנועה',
+        hint: 'WCAG 2.2.2',
+        group: 'actions',
+        icon: motionPaused ? Play : Pause,
+        run: () => {
           onToggleMotion();
           onClose();
         },
       },
     ];
 
-    return [...pages, ...actions, ...food];
-  }, [lang, motionPaused, onClose, onNavigate, onToggleLang, onToggleMotion]);
-
-  const filtered = useMemo(() => {
+    const all = [...pageRows, ...quickRows];
     const q = query.trim().toLowerCase();
-    if (!q) return items.slice(0, 11);
-    return items.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.keywords.toLowerCase().includes(q) ||
-        (item.sublabel?.toLowerCase().includes(q) ?? false)
+    if (!q) return all;
+    return all.filter(
+      (r) => r.label.toLowerCase().includes(q) || r.hint.toLowerCase().includes(q)
     );
-  }, [items, query]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query, open]);
-
-  useEffect(() => {
-    if (!open) return;
-    setQuery('');
-    const t = window.setTimeout(() => inputRef.current?.focus(), 40);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setActiveIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setActiveIndex((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
-      } else if (e.key === 'Enter' && filtered[activeIndex]) {
-        e.preventDefault();
-        filtered[activeIndex].onSelect();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [activeIndex, filtered, onClose, open]);
-
-  const renderIcon = (icon: CommandItem['icon']) => {
-    switch (icon) {
-      case 'menu':
-        return <UtensilsCrossed className="h-4 w-4 text-[#C86D2D]" />;
-      case 'phone':
-        return <Phone className="h-4 w-4 text-[#C86D2D]" />;
-      case 'whatsapp':
-        return <MessageCircle className="h-4 w-4 text-[#2E4D36]" />;
-      case 'map':
-        return <MapPin className="h-4 w-4 text-[#0284C7]" />;
-      case 'lang':
-        return <Globe className="h-4 w-4 text-[#2E4D36]" />;
-      case 'motion':
-        return motionPaused ? (
-          <Play className="h-4 w-4 text-[#C86D2D]" />
-        ) : (
-          <Pause className="h-4 w-4 text-[#655548]" />
-        );
-      default:
-        return <Sparkles className="h-4 w-4 text-[#D9A441]" />;
-    }
-  };
+  }, [lang, motionPaused, onClose, onNavigate, onToggleLang, onToggleMotion, query, showToast]);
 
   return (
-    <AnimatePresence>
+    <dialog
+      ref={dialogRef}
+      aria-label={lang === 'en' ? 'Quick navigation palette' : 'חיפוש מהיר באתר'}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      className="gl-dialog fixed inset-0 w-full h-full m-0 p-4 pt-16 sm:pt-24"
+    >
       {open && (
-        <div
-          className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={lang === 'en' ? 'Quick jump search' : 'חיפוש מהיר'}
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-[#140F0B]/70 backdrop-blur-xs"
-          />
+        <div className="mx-auto w-full max-w-xl rounded-2xl bg-elevated text-ink shadow-elev-2 overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-hairline px-4 py-3">
+            <Search className="h-5 w-5 text-muted shrink-0" aria-hidden="true" />
+            <label htmlFor="cmd-palette-input" className="visually-hidden">
+              {lang === 'en' ? 'Search pages and actions' : 'חיפוש עמודים ופעולות'}
+            </label>
+            <input
+              ref={inputRef}
+              id="cmd-palette-input"
+              type="search"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                lang === 'en'
+                  ? 'Jump to a page or quick action...'
+                  : 'חיפוש עמוד או פעולה מהירה...'
+              }
+              className="flex-1 min-w-0 min-h-11 bg-transparent text-ink focus-visible:outline-none"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={lang === 'en' ? 'Close search' : 'סגור חיפוש'}
+              className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-container text-ink hover:bg-container-high"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-[24px] bg-[#F7F1E5] border border-[#5A3D28]/20 elev-3"
-          >
-            <div className="flex items-center gap-3 border-b border-[#5A3D28]/12 px-4 py-3.5">
-              <Search className="h-5 w-5 text-[#655548] shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  lang === 'en'
-                    ? 'Jump to a page, menu item, or action...'
-                    : 'חפשו עמוד, מנה בתפריט או פעולה...'
-                }
-                className="w-full bg-transparent text-base text-[#1F1B17] placeholder:text-[#655548]/70 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={lang === 'en' ? 'Close search' : 'סגור חיפוש'}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EDE2CE] text-[#2B231D] hover:bg-[#E2D2B5] shrink-0"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+          <div className="max-h-96 overflow-y-auto p-2">
+            {actions.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted">
+                {lang === 'en'
+                  ? 'No matching pages or actions.'
+                  : 'לא נמצאו עמודים או פעולות מתאימים.'}
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {actions.map((row) => {
+                  const Icon = row.icon;
+                  return (
+                    <li key={row.id}>
+                      <button
+                        type="button"
+                        onClick={row.run}
+                        className="flex w-full min-h-12 items-center justify-between gap-3 rounded-xl px-4 py-2 text-start text-sm font-semibold text-ink hover:bg-container"
+                      >
+                        <span className="inline-flex items-center gap-3 min-w-0">
+                          <Icon
+                            className={`h-4 w-4 shrink-0 text-ember-text ${
+                              row.icon === ArrowRight ? 'rtl:-scale-x-100' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{row.label}</span>
+                        </span>
+                        <span dir="ltr" className="text-xs font-medium text-muted shrink-0">
+                          {row.hint}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
 
-            <div className="max-h-[56vh] overflow-y-auto p-2">
-              {filtered.length === 0 ? (
-                <div className="py-10 px-4 text-center space-y-3">
-                  <p className="font-display font-bold text-[#1F1B17]">
-                    {lang === 'en' ? 'No matches found' : 'לא נמצאו תוצאות'}
-                  </p>
-                  <p className="text-sm text-[#655548]">
-                    {lang === 'en'
-                      ? 'Try searching for Bowling, Laser Tag, Burger, or WhatsApp.'
-                      : 'נסו לחפש באולינג, לייזר טאג, המבורגר או וואטסאפ.'}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    className="pressable inline-flex min-h-[38px] items-center rounded-full bg-[#2E4D36] px-4 text-xs font-bold text-[#F7F1E5]"
-                  >
-                    {lang === 'en' ? 'Clear search' : 'נקה חיפוש'}
-                  </button>
-                </div>
-              ) : (
-                <ul role="listbox" className="space-y-0.5">
-                  {filtered.map((item, idx) => {
-                    const active = idx === activeIndex;
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={item.onSelect}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-start transition-colors ${
-                            active ? 'bg-[#EDE2CE] text-[#1F1B17]' : 'text-[#2B231D]'
-                          }`}
-                        >
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F1E5] border border-[#5A3D28]/12 shrink-0">
-                            {renderIcon(item.icon)}
-                          </span>
-                          <span className="flex-1 min-w-0">
-                            <span className="block truncate text-sm font-bold">{item.label}</span>
-                            {item.sublabel && (
-                              <span className="block truncate text-xs text-[#655548]">
-                                {item.sublabel}
-                              </span>
-                            )}
-                          </span>
-                          <ArrowRight className="h-4 w-4 text-[#655548]/60 rtl:rotate-180 shrink-0" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between border-t border-[#5A3D28]/12 bg-[#EDE2CE]/60 px-4 py-2 text-[11px] font-semibold text-[#655548]">
-              <span>
-                {lang === 'en' ? '↑↓ navigate • Enter select • Esc close' : '↑↓ ניווט • Enter בחירה • Esc סגירה'}
-              </span>
-              <span className="brand-lock text-[11px] text-[#2B231D]">GO.Land</span>
-            </div>
-          </motion.div>
+          <div className="flex items-center justify-between border-t border-hairline bg-container px-4 py-3 text-xs text-muted">
+            <Brand />
+            <span>{lang === 'en' ? 'Esc to close' : 'Esc לסגירה'}</span>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </dialog>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ToastProvider';
-import type { PageId } from './data/nav';
+import { pageTitles, type PageId } from './data/nav';
 import { HomePage } from './pages/HomePage';
 import { BowlingPage, LaserTagPage, VRArenaPage } from './pages/AttractionsPages';
 import { CampsPage, GroupsEventsPage, PartiesPage, SoldiersPage } from './pages/EventsPages';
@@ -34,14 +34,25 @@ function getInitialPage(): PageId {
   return VALID_PAGES.includes(hash) ? hash : 'home';
 }
 
+function getInitialMotionPaused(): boolean {
+  try {
+    return window.localStorage.getItem('goland-motion-paused') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [page, setPage] = useState<PageId>(getInitialPage);
-  const [lang, setLang] = useState<'en' | 'he'>('en');
+  // Hebrew (RTL) is the primary language per the GO.Land brief
+  const [lang, setLang] = useState<'he' | 'en'>('he');
+  const [motionPaused, setMotionPaused] = useState<boolean>(getInitialMotionPaused);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-  }, [lang]);
+    document.title = pageTitles[page][lang];
+  }, [lang, page]);
 
   useEffect(() => {
     const onHash = () => setPage(getInitialPage());
@@ -49,26 +60,56 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const toggleMotion = () => {
+    setMotionPaused((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('goland-motion-paused', String(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+  };
+
   const navigate = (next: PageId) => {
-    setPage(next);
-    window.location.hash = next === 'home' ? '' : next;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const apply = () => {
+      setPage(next);
+      window.location.hash = next === 'home' ? '' : next;
+      window.scrollTo({ top: 0, behavior: motionPaused ? 'instant' : 'smooth' });
+      window.requestAnimationFrame(() => {
+        document.getElementById('page-heading')?.focus({ preventScroll: true });
+      });
+    };
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (
+      !motionPaused &&
+      docWithVT.startViewTransition &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      docWithVT.startViewTransition(apply);
+    } else {
+      apply();
+    }
   };
 
   const renderPage = () => {
     switch (page) {
       case 'home':
-        return <HomePage lang={lang} onNavigate={navigate} />;
+        return <HomePage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'bowling':
-        return <BowlingPage lang={lang} onNavigate={navigate} />;
+        return <BowlingPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'vr-arena':
-        return <VRArenaPage lang={lang} onNavigate={navigate} />;
+        return <VRArenaPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'laser-tag':
-        return <LaserTagPage lang={lang} onNavigate={navigate} />;
+        return <LaserTagPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'parties':
-        return <PartiesPage lang={lang} onNavigate={navigate} />;
+        return <PartiesPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'groups-events':
-        return <GroupsEventsPage lang={lang} onNavigate={navigate} />;
+        return <GroupsEventsPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'food-bar':
         return <FoodBarPage lang={lang} />;
       case 'prices-hours':
@@ -78,9 +119,9 @@ export default function App() {
       case 'about':
         return <AboutPage lang={lang} />;
       case 'soldiers':
-        return <SoldiersPage lang={lang} onNavigate={navigate} />;
+        return <SoldiersPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'camps':
-        return <CampsPage lang={lang} onNavigate={navigate} />;
+        return <CampsPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'accessibility':
         return <AccessibilityPage lang={lang} />;
     }
@@ -91,8 +132,10 @@ export default function App() {
       <Layout
         page={page}
         lang={lang}
+        motionPaused={motionPaused}
+        onToggleMotion={toggleMotion}
         onNavigate={navigate}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'he' : 'en'))}
+        onToggleLang={() => setLang((l) => (l === 'he' ? 'en' : 'he'))}
       >
         {renderPage()}
       </Layout>

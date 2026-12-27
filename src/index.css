@@ -1,83 +1,260 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   GO.Land Design Tokens — Single Source of Truth (see DESIGN.md)
+   Apple HIG (clarity, whitespace, ≥44px touch) +
+   Material Design 3 (tonal surfaces, single elevation, state layers) +
+   Microsoft Fluent 2 (strict 4px spacing scale)
+   Palette sampled directly from the 6 real venue photos in src/assets/photos/.
+   ========================================================================== */
+
+@theme {
+  /* Tonal Surface Hierarchy */
+  --color-canvas: var(--surface-canvas);
+  --color-container: var(--surface-container);
+  --color-container-high: var(--surface-container-high);
+  --color-elevated: var(--surface-elevated);
+  --color-inverse: var(--surface-inverse);
+  --color-inverse-elev: var(--surface-inverse-elev);
+  --color-pine: var(--surface-pine);
+  --color-pine-deep: var(--surface-pine-deep);
+  --color-timber: var(--surface-timber);
+
+  /* Ink & Contrast Roles */
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-ink-inverse-muted: var(--ink-inverse-muted);
+
+  /* Brand & Material Accents */
+  --color-ember: var(--brand-ember);
+  --color-ember-hover: var(--brand-ember-hover);
+  --color-ember-text: var(--brand-ember-text);
+  --color-gold: var(--brand-gold);
+  --color-vr: var(--accent-vr);
+  --color-vr-light: var(--accent-vr-on-dark);
+  --color-laser: var(--accent-laser);
+  --color-laser-light: var(--accent-laser-on-dark);
+  --color-error: var(--state-error);
+
+  /* Borders */
+  --color-hairline: var(--border-hairline);
+  --color-hairline-inverse: var(--border-hairline-inverse);
+  --color-field: var(--border-field);
+
+  /* Typography */
+  --font-display: 'Rubik', system-ui, -apple-system, sans-serif;
+  --font-body: 'Assistant', system-ui, -apple-system, sans-serif;
+  --font-script: 'Caveat', 'Rubik', cursive;
+
+  /* 4px-Aligned Radii */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+}
+
 :root {
-  /* Warm Golan Mountain Lodge palette */
-  --lodge-cream: #f7f1e5;
-  --lodge-sand: #ede2ce;
-  --lodge-sand-deep: #e2d2b5;
-  --lodge-basalt: #1f1b17;
-  --lodge-basalt-soft: #2e2721;
-  --lodge-timber: #5a3d28;
-  --lodge-amber: #c86d2d;
-  --lodge-amber-dark: #a6551e;
-  --lodge-olive: #2e4d36;
-  --lodge-gold: #d9a441;
-  --lodge-ink: #2b231d;
-  --lodge-muted: #655548;
+  /* Tier 1–2: Surfaces */
+  --surface-canvas: #F7F1E5;
+  --surface-container: #EDE2CE;
+  --surface-container-high: #E2D2B5;
+  --surface-elevated: #FDF9F2;
+  --surface-inverse: #1C1713;
+  --surface-inverse-elev: #28211B;
+  --surface-pine: #2B4C3B;
+  --surface-pine-deep: #1F382B;
+  --surface-timber: #5C3E28;
 
-  /* Hairlines & elevation tiers */
-  --hairline: rgba(43, 35, 29, 0.11);
-  --hairline-light: rgba(247, 241, 229, 0.16);
-  --elev-1: none;
-  --elev-2: 0 10px 28px -10px rgba(31, 27, 23, 0.22), 0 2px 6px -2px rgba(31, 27, 23, 0.1);
-  --elev-3: 0 28px 70px -18px rgba(18, 13, 9, 0.55), 0 8px 24px -8px rgba(18, 13, 9, 0.28);
+  /* Inks */
+  --ink-primary: #261E18;
+  --ink-muted: #5C4D40;
+  --ink-inverse: #F7F1E5;
+  --ink-inverse-muted: #D7C9B4;
 
-  /* Scoped neon accents (VR & Laser Tag framed badges/rings only) */
-  --neon-vr: #38bdf8;
-  --neon-laser: #a855f7;
+  /* Brand & Activity Accents (sampled from real photos, AA+ verified) */
+  --brand-ember: #A8501A;
+  --brand-ember-hover: #8E4113;
+  --brand-ember-text: #9C4814;
+  --brand-gold: #E3B04B;
+  --accent-vr: #235340;
+  --accent-vr-on-dark: #6FA888;
+  --accent-laser: #8F3224;
+  --accent-laser-on-dark: #E3A44E;
+  --state-error: #9E231B;
+  --state-error-on-dark: #F7C7BE;
 
-  /* Motion curves */
+  /* Borders */
+  --border-hairline: rgba(38, 30, 24, 0.14);
+  --border-hairline-inverse: rgba(247, 241, 229, 0.18);
+  --border-field: #7D6A58;
+  --border-field-sand: #705E4E;
+
+  /* Focus Rings */
+  --focus-light: #8E4113;
+  --focus-dark: #E3B04B;
+
+  /* Strict 4px Spacing Scale (Fluent 2) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+
+  /* Typography Fluid Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  --text-3xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
+  --text-hero: clamp(2.25rem, 1.65rem + 3vw, 4.25rem);
+
+  /* Touch Targets (Apple HIG + WCAG 2.5.5 / 2.5.8) */
+  --target-min: 2.75rem;     /* 44px */
+  --target-primary: 3rem;    /* 48px */
+  --header-height: 4rem;     /* 64px */
+  --thumb-bar-height: 4.5rem;/* 72px */
+
+  /* Elevation Tiers */
+  --elev-1: 0 4px 16px -4px rgba(28, 23, 19, 0.14), 0 1px 4px -1px rgba(28, 23, 19, 0.08);
+  --elev-2: 0 16px 40px -12px rgba(28, 23, 19, 0.30), 0 4px 12px -4px rgba(28, 23, 19, 0.14);
+
+  /* Z-Index Layers */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Motion Curves & Durations */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-ui: 240ms;
+  --dur-panel: 360ms;
+  --dur-ambient: 34s;
 
-  /* Fonts (Hebrew + Latin matched families) */
-  --font-display: 'Rubik', system-ui, sans-serif;
-  --font-body: 'Assistant', system-ui, sans-serif;
-  --font-script: 'Caveat', 'Rubik', cursive;
+  color-scheme: light;
 }
 
 @layer base {
   html {
-    background-color: var(--lodge-basalt);
-    color: var(--lodge-ink);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
     font-family: var(--font-body);
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.6;
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + var(--space-8));
+    scroll-padding-bottom: calc(var(--thumb-bar-height) + env(safe-area-inset-bottom, 0px));
     -webkit-tap-highlight-color: transparent;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    min-height: 100svh;
-    overflow-x: clip;
-    background-color: #1c150f;
-    color: var(--lodge-ink);
+    min-block-size: 100svh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+    text-align: start;
+    caret-color: var(--brand-ember);
+  }
+
+  ::selection {
+    background-color: var(--surface-pine);
+    color: var(--ink-inverse);
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    color: var(--lodge-basalt);
-    letter-spacing: -0.015em;
+    color: var(--ink-primary);
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 
-  button, a {
+  p, li {
+    text-wrap: pretty;
+  }
+
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  button, a, summary {
     cursor: pointer;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--lodge-amber);
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--focus-light);
     outline-offset: 2px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  :where(.surface-dark) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--focus-dark);
+  }
+
+  :where(a) {
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Ensure form controls never trigger iOS zoom */
+  input, select, textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
   }
 }
 
-.font-display { font-family: var(--font-display); }
-.font-script { font-family: var(--font-script); }
-.text-balance { text-wrap: balance; }
+/* Native dialog reset */
+dialog.gl-dialog {
+  padding: 0;
+  border: 0;
+  margin: auto;
+  background: transparent;
+  color: inherit;
+  max-inline-size: none;
+  max-block-size: none;
+  overflow: visible;
+}
 
-/* Always keep GO.Land in Latin LTR reading order inside Hebrew RTL text */
+dialog.gl-dialog::backdrop {
+  background-color: rgba(20, 15, 11, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.gl-dialog[open]::backdrop {
+    animation: gl-fade-in var(--dur-ui) var(--ease-out) both;
+  }
+}
+
+/* Brand Lock: ALWAYS Latin LTR inside Hebrew RTL text */
 .brand-lock {
   direction: ltr;
   unicode-bidi: isolate;
@@ -87,162 +264,78 @@
   letter-spacing: -0.025em;
 }
 
-/* Tactile handmade surfaces */
-.wood-surface {
-  background-color: var(--lodge-basalt);
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.02) 0px,
-      rgba(255, 255, 255, 0.02) 2px,
-      transparent 2px,
-      transparent 16px
-    );
+/* Script accent: Caveat in Latin, warm rounded Rubik in Hebrew */
+.accent-script {
+  font-family: var(--font-script);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.lodge-mesh {
-  background-color: #201812;
-  background-image:
-    radial-gradient(at 14% 18%, rgba(200, 109, 45, 0.30) 0px, transparent 52%),
-    radial-gradient(at 86% 12%, rgba(217, 164, 65, 0.24) 0px, transparent 48%),
-    radial-gradient(at 72% 76%, rgba(46, 77, 54, 0.34) 0px, transparent 56%),
-    radial-gradient(at 22% 84%, rgba(90, 61, 40, 0.38) 0px, transparent 55%);
+:root[lang="he"] .accent-script {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.lodge-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.048;
-}
-
-.dot-grid {
-  background-image: radial-gradient(rgba(43, 35, 29, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.dot-grid-light {
-  background-image: radial-gradient(rgba(247, 241, 229, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.hairline-card {
-  border: 1px solid var(--hairline);
-  box-shadow: var(--elev-1);
-}
-
-.elev-2 {
+/* Skip Link (WCAG 2.4.1) */
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-inverse);
+  color: var(--ink-inverse);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-sm);
   box-shadow: var(--elev-2);
+  text-decoration: none;
 }
 
-.elev-3 {
-  box-shadow: var(--elev-3);
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
 
-/* Edge fade masks for marquee and horizontal snap strips */
-.edge-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+/* Surfaces */
+.surface-dark {
+  background-color: var(--surface-inverse);
+  color: var(--ink-inverse);
 }
 
-/* Scrims for photo legibility */
-.hero-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(20, 14, 10, 0.90) 0%,
-    rgba(20, 14, 10, 0.58) 48%,
-    rgba(20, 14, 10, 0.28) 100%
-  );
+.surface-pine-band {
+  background-color: var(--surface-pine);
+  color: var(--ink-inverse);
 }
 
-.card-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(18, 13, 9, 0.86) 0%,
-    rgba(18, 13, 9, 0.34) 55%,
-    rgba(18, 13, 9, 0.05) 100%
-  );
+.surface-hero-glow {
+  background-image:
+    radial-gradient(at 18% 20%, rgba(168, 80, 26, 0.28) 0px, transparent 52%),
+    radial-gradient(at 84% 16%, rgba(227, 176, 75, 0.22) 0px, transparent 48%),
+    radial-gradient(at 70% 80%, rgba(43, 76, 59, 0.34) 0px, transparent 56%);
 }
 
-/* Tactile press feedback (composite only) */
-.pressable {
-  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
-}
-.pressable:active {
-  transform: scale(0.965);
+/* Tactile dot-grid strictly for map placeholder & scoreboard backdrop */
+.map-dot-grid {
+  background-image: radial-gradient(rgba(38, 30, 24, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-/* Marquee */
-@keyframes marqueeLoop {
-  from { transform: translateX(0%); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeLoop 28s linear infinite;
-}
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
-}
-.motion-paused .marquee-track,
-.motion-paused .live-orb-a,
-.motion-paused .live-orb-b,
-.motion-paused .live-orb-c {
-  animation-play-state: paused !important;
+.scoreboard-dot-grid {
+  background-image: radial-gradient(rgba(227, 176, 75, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-/* Ambient warm mesh orbs */
-@keyframes floatOrbA {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(44px, 32px, 0) scale(1.08); }
-}
-@keyframes floatOrbB {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-48px, -28px, 0) scale(1.06); }
-}
-@keyframes floatOrbC {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(26px, -38px, 0) scale(0.94); }
-}
-.live-orb-a { animation: floatOrbA 18s ease-in-out infinite; }
-.live-orb-b { animation: floatOrbB 22s ease-in-out infinite; }
-.live-orb-c { animation: floatOrbC 20s ease-in-out infinite; }
-
-/* Skeleton shimmer */
-@keyframes shimmer {
-  from { background-position: -200% 0; }
-  to { background-position: 200% 0; }
-}
-.skeleton-shimmer {
-  background: linear-gradient(90deg, #e7dac3 25%, #f5ecdc 50%, #e7dac3 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-/* Scroll progress bar */
-.scroll-rail {
-  transform-origin: left center;
-}
-[dir='rtl'] .scroll-rail {
-  transform-origin: right center;
-}
-
-/* Masonry grid */
-.masonry-grid {
-  columns: 1;
-  column-gap: 1rem;
-}
-@media (min-width: 640px) {
-  .masonry-grid { columns: 2; }
-}
-@media (min-width: 1024px) {
-  .masonry-grid { columns: 3; }
-}
-.masonry-item {
-  break-inside: avoid;
-  margin-bottom: 1rem;
-}
-
-/* Horizontal snap strip helper */
+/* Scrollbar styling */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -250,46 +343,146 @@
   display: none;
 }
 
-/* Native CSS scroll-driven progress enhancement */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes subtleLift {
-      from {
-        opacity: 0.72;
-        transform: translateY(20px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-    .css-scroll-lift {
-      animation: subtleLift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
+/* Natural interaction feedback (compositor-only, hover-gated) */
+.pressable {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-/* Hover-only gating for touch safety */
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition:
+      transform var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out);
+  }
   .hover-lift:hover {
     transform: translateY(-4px);
   }
+  .photo-zoom {
+    transition: transform 600ms var(--ease-out);
+  }
+  .group:hover .photo-zoom,
+  .group:focus-visible .photo-zoom {
+    transform: scale(1.04);
+  }
 }
 
-/* Reduced motion: remove movement, preserve calm legibility */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .marquee-track,
-  .live-orb-a,
-  .live-orb-b,
-  .live-orb-c,
-  .skeleton-shimmer {
-    animation: none !important;
+/* Edge fades for horizontal scrollers & marquee */
+.edge-fade-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+/* Marquee */
+@keyframes gl-marquee {
+  from {
+    transform: translateX(0);
   }
-  .hover-lift:hover,
-  .pressable:active {
-    transform: none !important;
+  to {
+    transform: translateX(-50%);
   }
+}
+
+@keyframes gl-marquee-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: gl-marquee var(--dur-ambient) linear infinite;
+  }
+  :root[dir="rtl"] .marquee-track {
+    animation-name: gl-marquee-rtl;
+  }
+}
+
+.marquee-shell:hover .marquee-track,
+.marquee-shell:focus-within .marquee-track,
+.motion-paused .marquee-track {
+  animation-play-state: paused !important;
+}
+
+/* Ambient Ken-Burns drift on hero (pausable & reduced-motion safe) */
+@keyframes gl-hero-drift {
+  0%, 100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(0, -1.5%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ambient {
+    animation: gl-hero-drift 22s var(--ease-in-out) infinite;
+  }
+}
+
+.motion-paused .hero-ambient,
+.motion-paused .ambient-pulse {
+  animation-play-state: paused !important;
+}
+
+/* Scroll Progress Rail (logical origin for RTL/LTR) */
+.scroll-rail {
+  transform-origin: left center;
+}
+:root[dir="rtl"] .scroll-rail {
+  transform-origin: right center;
+}
+
+@keyframes gl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Tabular figures everywhere prices, digits, or hours appear */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced Colors / High Contrast Mode support */
+@media (forced-colors: active) {
+  .gl-control-border,
+  .surface-dark,
+  .surface-pine-band {
+    border: 1px solid CanvasText;
+  }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Native accessible form validation feedback after interaction */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: var(--state-error);
 }

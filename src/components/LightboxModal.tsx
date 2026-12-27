@@ -1,118 +1,125 @@
-import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { VenuePhoto } from '../data/photos';
+import { renderWithBrand } from './Brand';
 
 interface LightboxModalProps {
   photos: VenuePhoto[];
   activeId: string | null;
-  onSelect: (id: string | null) => void;
   lang: 'en' | 'he';
+  onClose: () => void;
+  onSelect: (id: string) => void;
 }
 
-export function LightboxModal({ photos, activeId, onSelect, lang }: LightboxModalProps) {
-  const index = photos.findIndex((p) => p.id === activeId);
-  const photo = index >= 0 ? photos[index] : null;
+export function LightboxModal({ photos, activeId, lang, onClose, onSelect }: LightboxModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const currentIdx = activeId ? photos.findIndex((p) => p.id === activeId) : -1;
+  const active = currentIdx >= 0 ? photos[currentIdx] : null;
 
   useEffect(() => {
-    if (!photo) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (active && !dialog.open) dialog.showModal();
+    else if (!active && dialog.open) dialog.close();
+  }, [active]);
+
+  const goPrev = () => {
+    if (currentIdx < 0) return;
+    const prev = (currentIdx - 1 + photos.length) % photos.length;
+    onSelect(photos[prev].id);
+  };
+
+  const goNext = () => {
+    if (currentIdx < 0) return;
+    const next = (currentIdx + 1) % photos.length;
+    onSelect(photos[next].id);
+  };
+
+  useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onSelect(null);
+      const isRtl = document.documentElement.dir === 'rtl';
       if (e.key === 'ArrowRight') {
-        const next = photos[(index + 1) % photos.length];
-        if (next) onSelect(next.id);
-      }
-      if (e.key === 'ArrowLeft') {
-        const prevPhoto = photos[(index - 1 + photos.length) % photos.length];
-        if (prevPhoto) onSelect(prevPhoto.id);
+        e.preventDefault();
+        if (isRtl) goPrev();
+        else goNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (isRtl) goNext();
+        else goPrev();
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [index, onSelect, photo, photos]);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
-    <AnimatePresence>
-      {photo && (
-        <div
-          className="fixed inset-0 z-[85] flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={photo.title[lang]}
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => onSelect(null)}
-            className="absolute inset-0 bg-[#120D09]/88 backdrop-blur-sm"
-          />
-
-          <motion.div
-            key={photo.id}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[24px] bg-[#1F1B17] border border-[#D9A441]/30 elev-3"
-          >
-            <div className="relative bg-[#120D09]">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="lightbox-caption-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      className="gl-dialog surface-dark fixed inset-0 w-full h-full m-0 bg-transparent"
+    >
+      {active && (
+        <div className="flex h-full w-full flex-col items-center justify-center p-4 sm:p-8">
+          <div className="surface-dark w-full max-w-5xl rounded-2xl border border-hairline-inverse overflow-hidden shadow-elev-2">
+            <div className="relative aspect-[2000/1116] w-full bg-inverse">
               <img
-                src={photo.src}
-                alt={photo.alt[lang]}
-                className="w-full max-h-[72vh] object-contain"
+                src={active.src}
+                alt={active.alt[lang]}
+                width={active.width}
+                height={active.height}
+                className="h-full w-full object-cover"
               />
               <button
                 type="button"
-                onClick={() => onSelect(null)}
-                aria-label={lang === 'en' ? 'Close gallery image' : 'סגור תמונה'}
-                className="pressable absolute top-3 end-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#1F1B17]/85 text-[#F7F1E5] hover:bg-[#C86D2D]"
+                autoFocus
+                onClick={onClose}
+                aria-label={lang === 'en' ? 'Close gallery' : 'סגור גלריה'}
+                className="pressable absolute top-4 end-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/90 text-ink-inverse hover:bg-ember"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
-
-              {photos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label={lang === 'en' ? 'Previous photo' : 'תמונה קודמת'}
-                    onClick={() => onSelect(photos[(index - 1 + photos.length) % photos.length].id)}
-                    className="pressable absolute start-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1F1B17]/75 text-[#F7F1E5] hover:bg-[#C86D2D]"
-                  >
-                    <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={lang === 'en' ? 'Next photo' : 'תמונה הבאה'}
-                    onClick={() => onSelect(photos[(index + 1) % photos.length].id)}
-                    className="pressable absolute end-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1F1B17]/75 text-[#F7F1E5] hover:bg-[#C86D2D]"
-                  >
-                    <ChevronRight className="h-5 w-5 rtl:rotate-180" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[#F7F1E5]">
-              <div>
-                <h3 className="font-display text-lg font-bold text-[#F7F1E5]">
-                  {photo.title[lang]}
-                </h3>
-                <p className="text-sm text-[#F7F1E5]/75">{photo.caption[lang]}</p>
+              <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label={lang === 'en' ? 'Previous photo' : 'תמונה קודמת'}
+                  className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/90 text-ink-inverse hover:bg-ember"
+                >
+                  <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+                <span className="rounded-full bg-inverse/90 px-4 py-1 text-xs font-bold text-gold tabular">
+                  {currentIdx + 1} / {photos.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label={lang === 'en' ? 'Next photo' : 'תמונה הבאה'}
+                  className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/90 text-ink-inverse hover:bg-ember"
+                >
+                  <ChevronRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
               </div>
-              <span className="text-xs font-bold text-[#D9A441] shrink-0">
-                {index + 1} / {photos.length}
-              </span>
             </div>
-          </motion.div>
+
+            <div className="flex flex-col gap-1 p-5 sm:p-6">
+              <h2 id="lightbox-caption-title" className="font-display text-xl font-bold text-ink-inverse">
+                {renderWithBrand(active.title[lang], true)}
+              </h2>
+              <p className="text-sm text-ink-inverse-muted">
+                {renderWithBrand(active.caption[lang], true)}
+              </p>
+            </div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </dialog>
   );
 }
