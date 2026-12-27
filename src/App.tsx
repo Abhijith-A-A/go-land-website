@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
+import { ToastProvider } from './components/ToastProvider';
 import type { PageId } from './data/nav';
 import { HomePage } from './pages/HomePage';
 import { BowlingPage, LaserTagPage, VRArenaPage } from './pages/AttractionsPages';
@@ -86,13 +87,15 @@ export default function App() {
   };
 
   return (
-    <Layout
-      page={page}
-      lang={lang}
-      onNavigate={navigate}
-      onToggleLang={() => setLang((l) => (l === 'en' ? 'he' : 'en'))}
-    >
-      {renderPage()}
-    </Layout>
+    <ToastProvider>
+      <Layout
+        page={page}
+        lang={lang}
+        onNavigate={navigate}
+        onToggleLang={() => setLang((l) => (l === 'en' ? 'he' : 'en'))}
+      >
+        {renderPage()}
+      </Layout>
+    </ToastProvider>
   );
 }

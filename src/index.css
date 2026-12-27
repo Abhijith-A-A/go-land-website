@@ -15,16 +15,23 @@
   --lodge-ink: #2b231d;
   --lodge-muted: #655548;
 
-  /* Scoped neon accents (VR & Laser Tag framed badges only) */
+  /* Hairlines & elevation tiers */
+  --hairline: rgba(43, 35, 29, 0.11);
+  --hairline-light: rgba(247, 241, 229, 0.16);
+  --elev-1: none;
+  --elev-2: 0 10px 28px -10px rgba(31, 27, 23, 0.22), 0 2px 6px -2px rgba(31, 27, 23, 0.1);
+  --elev-3: 0 28px 70px -18px rgba(18, 13, 9, 0.55), 0 8px 24px -8px rgba(18, 13, 9, 0.28);
+
+  /* Scoped neon accents (VR & Laser Tag framed badges/rings only) */
   --neon-vr: #38bdf8;
   --neon-laser: #a855f7;
 
-  /* Motion curves (emil-design-eng / animate) */
+  /* Motion curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Fonts */
+  /* Fonts (Hebrew + Latin matched families) */
   --font-display: 'Rubik', system-ui, sans-serif;
   --font-body: 'Assistant', system-ui, sans-serif;
   --font-script: 'Caveat', 'Rubik', cursive;
@@ -32,19 +39,19 @@
 
 @layer base {
   html {
-    background-color: var(--lodge-cream);
+    background-color: var(--lodge-basalt);
     color: var(--lodge-ink);
     font-family: var(--font-body);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.55;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     min-height: 100svh;
-    overflow-x: hidden;
-    background-color: #1f1711;
+    overflow-x: clip;
+    background-color: #1c150f;
     color: var(--lodge-ink);
   }
 
@@ -52,6 +59,7 @@
     font-family: var(--font-display);
     color: var(--lodge-basalt);
     letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   button, a {
@@ -59,205 +67,110 @@
   }
 
   :focus-visible {
-    outline: 2.5px solid var(--lodge-amber);
+    outline: 2px solid var(--lodge-amber);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
+.font-display { font-family: var(--font-display); }
+.font-script { font-family: var(--font-script); }
+.text-balance { text-wrap: balance; }
 
-.font-script {
-  font-family: var(--font-script);
-}
-
-/* Always keep GO.Land in LTR reading order inside RTL text */
+/* Always keep GO.Land in Latin LTR reading order inside Hebrew RTL text */
 .brand-lock {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-/* Subtle wood-grain texture surface */
+/* Tactile handmade surfaces */
 .wood-surface {
   background-color: var(--lodge-basalt);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.02) 0px,
-    rgba(255, 255, 255, 0.02) 2px,
-    transparent 2px,
-    transparent 14px
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 2px,
+      transparent 2px,
+      transparent 16px
+    );
+}
+
+.lodge-mesh {
+  background-color: #201812;
+  background-image:
+    radial-gradient(at 14% 18%, rgba(200, 109, 45, 0.30) 0px, transparent 52%),
+    radial-gradient(at 86% 12%, rgba(217, 164, 65, 0.24) 0px, transparent 48%),
+    radial-gradient(at 72% 76%, rgba(46, 77, 54, 0.34) 0px, transparent 56%),
+    radial-gradient(at 22% 84%, rgba(90, 61, 40, 0.38) 0px, transparent 55%);
+}
+
+.lodge-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.048;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(43, 35, 29, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dot-grid-light {
+  background-image: radial-gradient(rgba(247, 241, 229, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hairline-card {
+  border: 1px solid var(--hairline);
+  box-shadow: var(--elev-1);
+}
+
+.elev-2 {
+  box-shadow: var(--elev-2);
+}
+
+.elev-3 {
+  box-shadow: var(--elev-3);
+}
+
+/* Edge fade masks for marquee and horizontal snap strips */
+.edge-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+/* Scrims for photo legibility */
+.hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(20, 14, 10, 0.90) 0%,
+    rgba(20, 14, 10, 0.58) 48%,
+    rgba(20, 14, 10, 0.28) 100%
   );
 }
 
-/* Tactile press feedback (emil-design-eng) */
+.card-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(18, 13, 9, 0.86) 0%,
+    rgba(18, 13, 9, 0.34) 55%,
+    rgba(18, 13, 9, 0.05) 100%
+  );
+}
+
+/* Tactile press feedback (composite only) */
 .pressable {
-  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
 }
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
-/* Page entrance transition */
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.page-enter {
-  animation: pageEnter 340ms var(--ease-out) both;
-}
-
-/* Rolling bowling ball animation for interactive SVG hero */
-@keyframes rollBall {
-  0% {
-    transform: translateX(-180px) translateY(0px) scale(1.18) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  72% {
-    transform: translateX(74px) translateY(-10px) scale(0.76) rotate(540deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(108px) translateY(-14px) scale(0.68) rotate(720deg);
-    opacity: 0.92;
-  }
-}
-
-@keyframes pinScatterLeft {
-  0%, 66% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(-18px, -14px) rotate(-38deg); }
-}
-@keyframes pinScatterRight {
-  0%, 68% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(20px, -10px) rotate(42deg); }
-}
-@keyframes pinScatterCenter {
-  0%, 65% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(6px, -22px) rotate(18deg); }
-}
-
-.hero-ball {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rollBall 2.2s var(--ease-out) forwards;
-}
-.hero-pin-l {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pinScatterLeft 2.2s var(--ease-out) forwards;
-}
-.hero-pin-r {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pinScatterRight 2.2s var(--ease-out) forwards;
-}
-.hero-pin-c {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pinScatterCenter 2.2s var(--ease-out) forwards;
-}
-
-/* Circular iris reveal on scoped VR / Laser Tag framed portals */
-@keyframes irisReveal {
-  from {
-    clip-path: circle(72% at 50% 50%);
-    opacity: 0.85;
-  }
-  to {
-    clip-path: circle(100% at 50% 50%);
-    opacity: 1;
-  }
-}
-.iris-reveal {
-  animation: irisReveal 460ms var(--ease-out) both;
-}
-
-/* Bottom sheet drawer animation */
-@keyframes sheetSlideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0%);
-  }
-}
-@keyframes backdropFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.sheet-enter {
-  animation: sheetSlideUp 320ms var(--ease-drawer) both;
-}
-.backdrop-enter {
-  animation: backdropFade 220ms var(--ease-out) both;
-}
-
-/* Scroll progress rail */
-.scroll-rail {
-  transform-origin: left center;
-}
-[dir='rtl'] .scroll-rail {
-  transform-origin: right center;
-}
-
-/* Horizontal snap strip with hidden scrollbar */
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ===== Full-Site Live Kinetic Motion Layer ===== */
-@keyframes floatOrbA {
-  0%, 100% { translate: 0px 0px; }
-  50% { translate: 36px 28px; }
-}
-@keyframes floatOrbB {
-  0%, 100% { translate: 0px 0px; }
-  50% { translate: -42px -30px; }
-}
-@keyframes floatOrbC {
-  0%, 100% { translate: 0px 0px; }
-  50% { translate: 28px -34px; }
-}
-.live-orb-a { animation: floatOrbA 14s ease-in-out infinite; }
-.live-orb-b { animation: floatOrbB 18s ease-in-out infinite; }
-.live-orb-c { animation: floatOrbC 16s ease-in-out infinite; }
-
-@keyframes moteRise {
-  0% {
-    transform: translateY(0) translateX(0) scale(0.8);
-    opacity: 0;
-  }
-  15% { opacity: 0.45; }
-  50% { transform: translateY(-55vh) translateX(18px) scale(1.1); }
-  85% { opacity: 0.3; }
-  100% {
-    transform: translateY(-112vh) translateX(-14px) scale(0.7);
-    opacity: 0;
-  }
-}
-.live-mote {
-  animation-name: moteRise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
+/* Marquee */
 @keyframes marqueeLoop {
   from { transform: translateX(0%); }
   to { transform: translateX(-50%); }
@@ -265,42 +178,118 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeLoop 22s linear infinite;
+  animation: marqueeLoop 28s linear infinite;
 }
-.marquee-track:hover {
+.marquee-wrapper:hover .marquee-track {
   animation-play-state: paused;
 }
-
-/* Scroll-triggered reveal choreography */
-.reveal-block {
-  opacity: 0;
-  transform: translateY(26px) scale(0.975);
-  transition:
-    opacity 540ms var(--ease-out),
-    transform 540ms var(--ease-out);
-}
-.reveal-block.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+.motion-paused .marquee-track,
+.motion-paused .live-orb-a,
+.motion-paused .live-orb-b,
+.motion-paused .live-orb-c {
+  animation-play-state: paused !important;
 }
 
-/* Interactive 3D tilt card */
-.motion-card {
-  transition: transform 220ms var(--ease-out);
-  will-change: transform;
+/* Ambient warm mesh orbs */
+@keyframes floatOrbA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(44px, 32px, 0) scale(1.08); }
 }
-.motion-card:active {
-  transform: scale(0.97) !important;
+@keyframes floatOrbB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-48px, -28px, 0) scale(1.06); }
+}
+@keyframes floatOrbC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(26px, -38px, 0) scale(0.94); }
+}
+.live-orb-a { animation: floatOrbA 18s ease-in-out infinite; }
+.live-orb-b { animation: floatOrbB 22s ease-in-out infinite; }
+.live-orb-c { animation: floatOrbC 20s ease-in-out infinite; }
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e7dac3 25%, #f5ecdc 50%, #e7dac3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* Reduced motion: snap straight to end state */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Scroll progress bar */
+.scroll-rail {
+  transform-origin: left center;
+}
+[dir='rtl'] .scroll-rail {
+  transform-origin: right center;
+}
+
+/* Masonry grid */
+.masonry-grid {
+  columns: 1;
+  column-gap: 1rem;
+}
+@media (min-width: 640px) {
+  .masonry-grid { columns: 2; }
+}
+@media (min-width: 1024px) {
+  .masonry-grid { columns: 3; }
+}
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+/* Horizontal snap strip helper */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native CSS scroll-driven progress enhancement */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes subtleLift {
+      from {
+        opacity: 0.72;
+        transform: translateY(20px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .css-scroll-lift {
+      animation: subtleLift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+}
+
+/* Hover-only gating for touch safety */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Reduced motion: remove movement, preserve calm legibility */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track,
+  .live-orb-a,
+  .live-orb-b,
+  .live-orb-c,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+  .hover-lift:hover,
+  .pressable:active {
+    transform: none !important;
   }
 }
