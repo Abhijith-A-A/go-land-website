@@ -111,24 +111,24 @@ export default function App() {
       case 'groups-events':
         return <GroupsEventsPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'food-bar':
-        return <FoodBarPage lang={lang} />;
+        return <FoodBarPage lang={lang} onNavigate={navigate} />;
       case 'prices-hours':
-        return <PricesHoursPage lang={lang} />;
+        return <PricesHoursPage lang={lang} onNavigate={navigate} />;
       case 'contact':
-        return <ContactPage lang={lang} />;
+        return <ContactPage lang={lang} onNavigate={navigate} />;
       case 'about':
-        return <AboutPage lang={lang} />;
+        return <AboutPage lang={lang} onNavigate={navigate} />;
       case 'soldiers':
         return <SoldiersPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'camps':
         return <CampsPage lang={lang} motionPaused={motionPaused} onNavigate={navigate} />;
       case 'accessibility':
-        return <AccessibilityPage lang={lang} />;
+        return <AccessibilityPage lang={lang} onNavigate={navigate} />;
     }
   };
 
   return (
-    <ToastProvider>
+    <ToastProvider lang={lang}>
       <Layout
         page={page}
         lang={lang}

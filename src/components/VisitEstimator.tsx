@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Minus, Plus, ShieldCheck } from 'lucide-react';
-import { EASE_OUT, SegmentedControl } from './MotionPrimitives';
+import { EASE_OUT } from './ui/Motion';
+import { Tabs } from './ui/Tabs';
+import { Button } from './ui/Button';
 import type { PageId } from '../data/nav';
 
 interface VisitEstimatorProps {
@@ -9,8 +11,11 @@ interface VisitEstimatorProps {
   onNavigate?: (page: PageId) => void;
 }
 
+const fmt = new Intl.NumberFormat('he-IL');
+
 /**
- * Interactive "Plan Your Evening" estimator using ONLY exact GO.Land brief prices.
+ * Interactive visit estimator using ONLY exact GO.Land brief prices.
+ * Concentric radii: outer 24px (p-6) → inner panels 16px.
  */
 export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
   const [players, setPlayers] = useState(4);
@@ -53,7 +58,7 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
           </p>
         </div>
 
-        <SegmentedControl
+        <Tabs
           layoutId="estimatorWindowMode"
           label={lang === 'en' ? 'Time of visit' : 'זמן הביקור'}
           value={windowMode}
@@ -71,7 +76,7 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8 space-y-5">
           {/* Group size stepper */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-container p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-container p-4">
             <span className="text-sm font-bold text-ink">
               {lang === 'en' ? 'How many players?' : 'כמה שחקנים?'}
             </span>
@@ -98,7 +103,6 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
             </div>
           </div>
 
-          {/* Activities choice chips */}
           <div className="grid gap-4 sm:grid-cols-3">
             <fieldset className="space-y-2">
               <legend className="text-sm font-bold text-ink mb-2">
@@ -197,7 +201,7 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
             </fieldset>
           </div>
 
-          <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-container px-4 py-3 cursor-pointer">
+          <label className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-container px-4 py-3 cursor-pointer">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-ink">
               <ShieldCheck className="h-5 w-5 text-pine shrink-0" aria-hidden="true" />
               <span>
@@ -215,8 +219,7 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
           </label>
         </div>
 
-        {/* Summary readout */}
-        <div className="lg:col-span-4 surface-dark scoreboard-dot-grid rounded-2xl p-6 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-4 surface-dark scoreboard-dot-grid rounded-lg p-6 flex flex-col justify-between gap-6">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-ink-inverse-muted">
               {lang === 'en' ? 'Estimated total' : 'סה״כ משוער'}
@@ -228,18 +231,18 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
               transition={{ duration: 0.2, ease: EASE_OUT }}
               className="font-display text-5xl font-extrabold text-gold tabular leading-none"
             >
-              ₪{totalFinal.toLocaleString()}
+              ₪{fmt.format(totalFinal)}
             </motion.p>
             <p className="text-sm text-ink-inverse-muted tabular">
               {lang === 'en'
-                ? `${players} × ₪${idf ? Math.round(rawPerPerson * 0.7) : rawPerPerson} / person`
-                : `${players} × ₪${idf ? Math.round(rawPerPerson * 0.7) : rawPerPerson} לאדם`}
+                ? `${players} × ₪${fmt.format(idf ? Math.round(rawPerPerson * 0.7) : rawPerPerson)} / person`
+                : `${players} × ₪${fmt.format(idf ? Math.round(rawPerPerson * 0.7) : rawPerPerson)} לאדם`}
             </p>
             {savings > 0 && (
               <p className="text-xs font-bold text-vr-light tabular">
                 {lang === 'en'
-                  ? `Includes ₪${savings.toLocaleString()} IDF discount`
-                  : `כולל ₪${savings.toLocaleString()} הנחת חיילים`}
+                  ? `Includes ₪${fmt.format(savings)} IDF discount`
+                  : `כולל ₪${fmt.format(savings)} הנחת חיילים`}
               </p>
             )}
           </div>
@@ -251,13 +254,9 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
                 : 'אוכל ושתייה מהמטבח הבשרי הגלאט כשר מוזמנים בנפרד.'}
             </p>
             {onNavigate && (
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="pressable min-h-12 w-full rounded-full bg-ember px-5 text-sm font-bold text-white hover:bg-ember-hover"
-              >
+              <Button variant="ember" className="w-full" onClick={() => onNavigate('contact')}>
                 {lang === 'en' ? 'Ask about booking' : 'בדיקת זמינות והזמנה'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

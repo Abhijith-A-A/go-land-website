@@ -5,22 +5,20 @@ interface BrandProps {
 }
 
 /**
- * Enforces GO.Land exact spelling in Latin LTR even inside Hebrew RTL text.
+ * Enforces GO.Land exact spelling in Latin LTR even inside Hebrew RTL text,
+ * and prevents browser auto-translation with translate="no".
  */
 export function Brand({ className = '' }: BrandProps) {
   return (
-    <span dir="ltr" className={`brand-lock ${className}`}>
+    <span dir="ltr" translate="no" className={`brand-lock ${className}`}>
       GO<span className="text-ember">.</span>Land
     </span>
   );
 }
 
-/**
- * Helper to keep inline GO.Land tokens styled identically on dark backgrounds.
- */
 export function BrandOnDark({ className = '' }: BrandProps) {
   return (
-    <span dir="ltr" className={`brand-lock ${className}`}>
+    <span dir="ltr" translate="no" className={`brand-lock ${className}`}>
       GO<span className="text-gold">.</span>Land
     </span>
   );
@@ -34,7 +32,7 @@ interface LogoProps {
 export function Logo({ compact = false, light = false }: LogoProps) {
   const iconSize = compact ? 36 : 40;
   return (
-    <span className="inline-flex items-center gap-2 select-none" dir="ltr">
+    <span className="inline-flex items-center gap-2 select-none" dir="ltr" translate="no">
       <svg
         width={iconSize}
         height={iconSize}
@@ -54,7 +52,7 @@ export function Logo({ compact = false, light = false }: LogoProps) {
         <path
           d="M6 31C12 24 18 22 25 26C31 29 36 25 42 23V34C42 39 34 44 24 44C14 44 6 39 6 34V31Z"
           fill="var(--surface-inverse)"
-          opacity="0.76"
+          opacity="0.78"
         />
         <circle cx="31" cy="16" r="5" fill="var(--brand-gold)" />
         <path
@@ -83,13 +81,7 @@ export function renderWithBrand(text: string, onDark = false): ReactNode {
   return parts.map((part, idx) => (
     <span key={idx}>
       {part}
-      {idx < parts.length - 1 ? (
-        onDark ? (
-          <BrandOnDark />
-        ) : (
-          <Brand />
-        )
-      ) : null}
+      {idx < parts.length - 1 ? onDark ? <BrandOnDark /> : <Brand /> : null}
     </span>
   ));
 }

@@ -18,7 +18,8 @@ import { siteConfig } from '../data/siteConfig';
 import { BrandOnDark, Logo } from './Brand';
 import { CountdownBanner } from './CountdownBanner';
 import { CommandPalette } from './CommandPalette';
-import { EASE_OUT, SPRING_UI, Tooltip } from './MotionPrimitives';
+import { DialogShell } from './ui/Dialog';
+import { EASE_OUT, SPRING_UI, Tooltip } from './ui/Motion';
 import { useToast } from './ToastProvider';
 
 interface LayoutProps {
@@ -46,13 +47,12 @@ export function Layout({
   const [scrolled, setScrolled] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   const kebabRef = useRef<HTMLDivElement | null>(null);
-  const drawerDialogRef = useRef<HTMLDialogElement | null>(null);
   const { showToast } = useToast();
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 20);
+      setScrolled(y > 24);
       const h = document.documentElement.scrollHeight - window.innerHeight;
       setScrollPct(h > 0 ? Math.min(1, Math.max(0, y / h)) : 0);
     };
@@ -71,13 +71,6 @@ export function Layout({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-
-  useEffect(() => {
-    const dialog = drawerDialogRef.current;
-    if (!dialog) return;
-    if (drawerOpen && !dialog.open) dialog.showModal();
-    else if (!drawerOpen && dialog.open) dialog.close();
-  }, [drawerOpen]);
 
   useEffect(() => {
     if (!kebabOpen) return;
@@ -125,19 +118,22 @@ export function Layout({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`min-h-[100svh] flex flex-col bg-canvas text-ink ${motionPaused ? 'motion-paused' : ''}`}>
-        {/* Skip link (WCAG 2.4.1) */}
+      <div
+        className={`min-h-[100svh] flex flex-col bg-canvas text-ink ${
+          motionPaused ? 'motion-paused' : ''
+        }`}
+      >
         <a href="#page-heading" className="skip-link visually-hidden">
           {lang === 'en' ? 'Skip to main content' : 'דלג לתוכן הראשי'}
         </a>
 
-        {/* State-aware sticky floating detached pill header */}
+        {/* Floating detached navigation pill */}
         <header className="sticky top-0 z-(--z-header) px-3 sm:px-6 pt-3 pointer-events-none">
           <div
             className={`pointer-events-auto mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 rounded-full px-3 sm:px-4 transition-colors duration-200 ${
               scrolled
                 ? 'bg-elevated/95 backdrop-blur-md shadow-elev-1'
-                : 'bg-elevated/88 backdrop-blur-md shadow-elev-1'
+                : 'bg-elevated/90 backdrop-blur-md shadow-elev-1'
             }`}
           >
             <button
@@ -149,8 +145,8 @@ export function Layout({
               <Logo compact />
             </button>
 
-            {/* Primary desktop navigation — single row, 9 brief-mandated pages */}
             <nav
+              key={`desktop-nav-${lang}`}
               aria-label={lang === 'en' ? 'Primary' : 'תפריט ראשי'}
               className="hidden xl:flex items-center gap-0"
             >
@@ -179,9 +175,8 @@ export function Layout({
               })}
             </nav>
 
-            {/* Right controls — all ≥44px touch targets */}
             <div className="flex items-center gap-1 shrink-0">
-              <Tooltip label={lang === 'en' ? 'Quick search (⌘K)' : 'חיפוש מהיר (⌘K)'}>
+              <Tooltip label={lang === 'en' ? 'Quick search (⌘ K)' : 'חיפוש מהיר (⌘ K)'}>
                 <button
                   type="button"
                   onClick={() => setPaletteOpen(true)}
@@ -230,7 +225,6 @@ export function Layout({
                 </button>
               </Tooltip>
 
-              {/* Language Switcher */}
               <button
                 type="button"
                 onClick={onToggleLang}
@@ -259,7 +253,7 @@ export function Layout({
                   {kebabOpen && (
                     <motion.div
                       role="menu"
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.96 }}
                       transition={{ duration: 0.16, ease: EASE_OUT }}
@@ -298,7 +292,6 @@ export function Layout({
                 </AnimatePresence>
               </div>
 
-              {/* Mobile / Tablet menu button */}
               <button
                 type="button"
                 aria-expanded={drawerOpen}
@@ -312,7 +305,6 @@ export function Layout({
             </div>
           </div>
 
-          {/* Scroll Progress Rail (logical origin RTL/LTR) */}
           <div className="mx-auto mt-1 max-w-7xl h-1 overflow-hidden rounded-full bg-inverse/10">
             <div
               className="scroll-rail h-full w-full rounded-full bg-ember"
@@ -321,7 +313,6 @@ export function Layout({
           </div>
         </header>
 
-        {/* Full-bleed Main — zero card-inside-a-card chrome */}
         <main id="main-content" className="flex-1 w-full pb-24 xl:pb-0">
           <AnimatePresence mode="wait">
             <motion.div
@@ -344,9 +335,7 @@ export function Layout({
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-3">
                 <Logo light />
-                <p className="accent-script text-2xl text-gold">
-                  {siteConfig.tagline[lang]}
-                </p>
+                <p className="accent-script text-2xl text-gold">{siteConfig.tagline[lang]}</p>
                 <p className="text-sm text-ink-inverse-muted">
                   {lang === 'en' ? (
                     siteConfig.contact.address.en
@@ -396,8 +385,8 @@ export function Layout({
                 </ul>
               </nav>
 
-              <div className="space-y-3 text-sm">
-                <h3 className="font-display text-sm font-bold text-gold">
+              <div className="space-y-2 text-sm">
+                <h3 className="font-display text-sm font-bold text-gold mb-3">
                   {lang === 'en' ? 'Talk to us' : 'דברו איתנו'}
                 </h3>
                 <p>
@@ -418,7 +407,7 @@ export function Layout({
                     {siteConfig.contact.email}
                   </a>
                 </p>
-                <p dir="ltr" className="text-ink-inverse-muted rtl:text-end">
+                <p dir="ltr" className="text-ink-inverse-muted rtl:text-end pt-1">
                   Facebook · Instagram · TikTok: <BrandOnDark />
                 </p>
               </div>
@@ -444,7 +433,9 @@ export function Layout({
             href={siteConfig.contact.whatsappHref}
             target="_blank"
             rel="noreferrer"
-            aria-label={lang === 'en' ? 'Message GO.Land on WhatsApp' : 'שלחו הודעת WhatsApp אל GO.Land'}
+            aria-label={
+              lang === 'en' ? 'Message GO.Land on WhatsApp' : 'שלחו הודעת WhatsApp אל GO.Land'
+            }
             className="pressable hidden xl:inline-flex fixed bottom-6 end-6 z-(--z-header) h-14 w-14 items-center justify-center rounded-full bg-pine text-ink-inverse shadow-elev-2 ring-2 ring-gold hover:bg-pine-deep"
           >
             <MessageCircle className="h-6 w-6" aria-hidden="true" />
@@ -493,77 +484,68 @@ export function Layout({
         </nav>
 
         {/* Native <dialog> Mobile Bottom Sheet Drawer */}
-        <dialog
+        <DialogShell
           id="mobile-nav-drawer"
-          ref={drawerDialogRef}
-          aria-label={lang === 'en' ? 'Site navigation' : 'ניווט באתר'}
-          onCancel={(e) => {
-            e.preventDefault();
-            setDrawerOpen(false);
-          }}
-          onClick={(e) => {
-            if (e.target === drawerDialogRef.current) setDrawerOpen(false);
-          }}
-          className="gl-dialog fixed inset-0 w-full h-full m-0 xl:hidden"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          ariaLabel={lang === 'en' ? 'Site navigation' : 'ניווט באתר'}
+          layoutClassName="flex flex-col justify-end"
+          panelClassName="w-full"
         >
-          {drawerOpen && (
-            <div className="flex h-full w-full flex-col justify-end">
-              <div className="max-h-[85svh] w-full overflow-y-auto rounded-t-2xl bg-elevated p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-elev-2">
-                <div className="flex items-center justify-between mb-5">
-                  <Logo compact />
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={() => setDrawerOpen(false)}
-                    aria-label={lang === 'en' ? 'Close menu' : 'סגור תפריט'}
-                    className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-container text-ink hover:bg-container-high"
-                  >
-                    <X className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {mainNav.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={page === item.id ? 'page' : undefined}
-                      onClick={() => go(item.id)}
-                      className={`pressable min-h-12 rounded-xl px-4 text-start text-sm font-bold last:odd:col-span-2 ${
-                        page === item.id
-                          ? 'bg-pine text-ink-inverse'
-                          : 'bg-container text-ink hover:bg-container-high'
-                      }`}
-                    >
-                      {item.label[lang]}
-                    </button>
-                  ))}
-                </div>
-
-                <p className="mt-6 mb-2 text-xs font-bold text-muted">
-                  {lang === 'en' ? 'Community & info' : 'קהילה ומידע'}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {secondaryNav.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={page === item.id ? 'page' : undefined}
-                      onClick={() => go(item.id)}
-                      className={`pressable min-h-11 rounded-xl px-4 text-start text-sm font-semibold border ${
-                        page === item.id
-                          ? 'bg-ember text-white border-ember'
-                          : 'bg-elevated text-ink border-hairline hover:bg-container'
-                      }`}
-                    >
-                      {item.label[lang]}
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <div className="max-h-[85svh] w-full overflow-y-auto rounded-t-2xl bg-elevated p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-elev-2">
+            <div className="flex items-center justify-between mb-5">
+              <Logo compact />
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setDrawerOpen(false)}
+                aria-label={lang === 'en' ? 'Close menu' : 'סגור תפריט'}
+                className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-container text-ink hover:bg-container-high"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
             </div>
-          )}
-        </dialog>
+
+            <div className="grid grid-cols-2 gap-2">
+              {mainNav.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={page === item.id ? 'page' : undefined}
+                  onClick={() => go(item.id)}
+                  className={`pressable min-h-12 rounded-xl px-4 text-start text-sm font-bold last:odd:col-span-2 ${
+                    page === item.id
+                      ? 'bg-pine text-ink-inverse'
+                      : 'bg-container text-ink hover:bg-container-high'
+                  }`}
+                >
+                  {item.label[lang]}
+                </button>
+              ))}
+            </div>
+
+            <p className="mt-6 mb-2 text-xs font-bold text-muted">
+              {lang === 'en' ? 'Community & info' : 'קהילה ומידע'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {secondaryNav.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={page === item.id ? 'page' : undefined}
+                  onClick={() => go(item.id)}
+                  className={`pressable min-h-11 rounded-xl px-4 text-start text-sm font-semibold border ${
+                    page === item.id
+                      ? 'bg-ember text-white border-ember'
+                      : 'bg-elevated text-ink border-hairline hover:bg-container'
+                  }`}
+                >
+                  {item.label[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </DialogShell>
 
         <CommandPalette
           open={paletteOpen}

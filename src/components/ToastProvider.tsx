@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Info, X } from 'lucide-react';
-import { EASE_OUT } from './MotionPrimitives';
+import { EASE_OUT } from './ui/Motion';
 
 export interface ToastInput {
   message: string;
@@ -24,9 +24,19 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({
+  children,
+  lang = 'he',
+}: {
+  children: ReactNode;
+  lang?: 'he' | 'en';
+}) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
+
+  useEffect(() => {
+    setToasts([]);
+  }, [lang]);
 
   const dismiss = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -54,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {toasts.map((t) => (
             <motion.div
               key={t.id}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
@@ -81,7 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                aria-label="Dismiss notification"
+                aria-label={lang === 'en' ? 'Dismiss notification' : 'סגור התראה'}
                 className="pressable inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-inverse-muted hover:text-ink-inverse"
               >
                 <X className="h-4 w-4" aria-hidden="true" />

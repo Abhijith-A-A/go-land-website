@@ -1,8 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, Cake, CheckCircle2 } from 'lucide-react';
+import { Cake, CheckCircle2 } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
-import { EASE_OUT } from './MotionPrimitives';
+import { EASE_OUT } from './ui/Motion';
+import { Button } from './ui/Button';
+import { InputField, SelectField } from './ui/Field';
 import { useToast } from './ToastProvider';
 
 interface CountdownBannerProps {
@@ -40,18 +42,18 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
   if (!siteConfig.openingBanner.enabled) return null;
 
   const errors = {
-    name: !name.trim() ? (lang === 'en' ? 'Please enter your name.' : 'נא להזין שם מלא.') : '',
+    name: !name.trim() ? (lang === 'en' ? 'Enter your full name.' : 'נא להזין שם מלא.') : '',
     email:
       !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ? lang === 'en'
-          ? 'Enter a valid email address.'
-          : 'נא להזין כתובת אימייל תקינה.'
+          ? 'Enter an email like you@example.com.'
+          : 'נא להזין אימייל תקין, למשל you@example.com.'
         : '',
     phone:
       phone.replace(/\D/g, '').length < 7
         ? lang === 'en'
-          ? 'Enter a valid phone number.'
-          : 'נא להזין מספר טלפון תקין.'
+          ? 'Enter a valid phone number with at least 7 digits.'
+          : 'נא להזין מספר טלפון תקין (7 ספרות לפחות).'
         : '',
   };
 
@@ -73,9 +75,7 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
     setSubmitted(true);
     showToast({
       message:
-        lang === 'en'
-          ? `Welcome to the list, ${name}!`
-          : `ברוכים הבאים לרשימה, ${name}!`,
+        lang === 'en' ? `Welcome to the list, ${name}!` : `ברוכים הבאים לרשימה, ${name}!`,
       tone: 'success',
     });
   };
@@ -95,16 +95,14 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
     <section
       aria-labelledby={`${idPrefix}-heading`}
       className={`surface-dark scoreboard-dot-grid relative overflow-hidden rounded-2xl border border-hairline-inverse text-ink-inverse ${
-        compact ? 'p-5' : 'p-6 sm:p-8'
+        compact ? 'p-5' : 'p-6 sm:p-10'
       }`}
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl space-y-2">
           <h2
             id={`${idPrefix}-heading`}
-            className={`font-display font-extrabold text-gold ${
-              compact ? 'text-2xl' : 'text-3xl'
-            }`}
+            className={`font-display font-extrabold text-gold ${compact ? 'text-2xl' : 'text-3xl'}`}
           >
             {siteConfig.openingBanner.headline[lang]}
           </h2>
@@ -113,11 +111,13 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
           </p>
         </div>
 
-        {/* Bowling scoreboard-style countdown */}
+        {/* Bowling scoreboard-style countdown digits (LTR-locked, tabular) */}
         <div
           className="flex flex-wrap items-center gap-3"
           dir="ltr"
-          aria-label={lang === 'en' ? 'Countdown to Summer 2028 opening' : 'ספירה לאחור לפתיחה בקיץ 2028'}
+          aria-label={
+            lang === 'en' ? 'Countdown to Summer 2028 opening' : 'ספירה לאחור לפתיחה בקיץ 2028'
+          }
         >
           {[
             { label: lang === 'en' ? 'Days' : 'ימים', value: timeLeft.days },
@@ -131,9 +131,7 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
               <div className="font-display text-2xl font-extrabold leading-none text-gold tabular">
                 {String(u.value).padStart(2, '0')}
               </div>
-              <div className="mt-1 text-xs font-semibold text-ink-inverse-muted">
-                {u.label}
-              </div>
+              <div className="mt-1 text-xs font-semibold text-ink-inverse-muted">{u.label}</div>
             </div>
           ))}
         </div>
@@ -141,18 +139,14 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
 
       {!open && !submitted && (
         <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="pressable inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
-          >
+          <Button variant="ember" onClick={() => setOpen(true)} className="w-full sm:w-auto">
             <Cake className="h-4 w-4" aria-hidden="true" />
             <span>
               {lang === 'en'
                 ? 'Join our list & Birthday Club'
                 : 'הצטרפו לרשימה ולמועדון ימי ההולדת'}
             </span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -164,91 +158,60 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.24, ease: EASE_OUT }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
             className="mt-6 grid gap-4 sm:grid-cols-2 border-t border-hairline-inverse pt-6"
           >
-            <div className="space-y-2">
-              <label htmlFor={`${idPrefix}-name`} className="block text-sm font-semibold text-ink-inverse">
-                {lang === 'en' ? 'Full name *' : 'שם מלא *'}
-              </label>
-              <input
-                id={`${idPrefix}-name`}
-                name="name"
-                type="text"
-                autoComplete="name"
-                enterKeyHint="next"
-                required
-                value={name}
-                aria-invalid={touched.name && Boolean(errors.name)}
-                aria-describedby={touched.name && errors.name ? `${idPrefix}-name-err` : undefined}
-                onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
-              />
-              {touched.name && errors.name && (
-                <p id={`${idPrefix}-name-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{errors.name}</span>
-                </p>
-              )}
-            </div>
+            <InputField
+              id={`${idPrefix}-name`}
+              dark
+              name="name"
+              type="text"
+              autoComplete="name"
+              enterKeyHint="next"
+              required
+              label={lang === 'en' ? 'Full name *' : 'שם מלא *'}
+              value={name}
+              error={touched.name ? errors.name : undefined}
+              onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-            <div className="space-y-2">
-              <label htmlFor={`${idPrefix}-email`} className="block text-sm font-semibold text-ink-inverse">
-                {lang === 'en' ? 'Email address *' : 'כתובת אימייל *'}
-              </label>
-              <input
-                id={`${idPrefix}-email`}
-                name="email"
-                type="email"
-                autoComplete="email"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="next"
-                required
-                value={email}
-                aria-invalid={touched.email && Boolean(errors.email)}
-                aria-describedby={touched.email && errors.email ? `${idPrefix}-email-err` : undefined}
-                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
-              />
-              {touched.email && errors.email && (
-                <p id={`${idPrefix}-email-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{errors.email}</span>
-                </p>
-              )}
-            </div>
+            <InputField
+              id={`${idPrefix}-email`}
+              dark
+              name="email"
+              type="email"
+              autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="next"
+              required
+              label={lang === 'en' ? 'Email address *' : 'כתובת אימייל *'}
+              hint={lang === 'en' ? 'Format: you@example.com' : 'פורמט: you@example.com'}
+              value={email}
+              error={touched.email ? errors.email : undefined}
+              onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
-            <div className="space-y-2">
-              <label htmlFor={`${idPrefix}-phone`} className="block text-sm font-semibold text-ink-inverse">
-                {lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
-              </label>
-              <input
-                id={`${idPrefix}-phone`}
-                name="tel"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                enterKeyHint="next"
-                required
-                dir="ltr"
-                value={phone}
-                aria-invalid={touched.phone && Boolean(errors.phone)}
-                aria-describedby={touched.phone && errors.phone ? `${idPrefix}-phone-err` : undefined}
-                onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field text-start"
-              />
-              {touched.phone && errors.phone && (
-                <p id={`${idPrefix}-phone-err`} className="flex items-center gap-1 text-xs font-semibold text-(--state-error-on-dark)">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{errors.phone}</span>
-                </p>
-              )}
-            </div>
+            <InputField
+              id={`${idPrefix}-phone`}
+              dark
+              name="tel"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              enterKeyHint="next"
+              required
+              dir="ltr"
+              className="text-start tabular"
+              label={lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
+              value={phone}
+              error={touched.phone ? errors.phone : undefined}
+              onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+              onChange={(e) => setPhone(e.target.value)}
+            />
 
             <div className="flex items-end">
               <label
@@ -278,45 +241,36 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2, ease: EASE_OUT }}
-                  className="space-y-2 sm:col-span-2"
+                  className="sm:col-span-2"
                 >
-                  <label htmlFor={`${idPrefix}-month`} className="block text-sm font-semibold text-ink-inverse">
-                    {lang === 'en' ? "Child's birthday month" : 'חודש יום ההולדת של הילד/ה'}
-                  </label>
-                  <select
+                  <SelectField
                     id={`${idPrefix}-month`}
+                    dark
                     name="birthdayMonth"
+                    label={lang === 'en' ? "Child's birthday month" : 'חודש יום ההולדת של הילד/ה'}
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="w-full min-h-12 rounded-md bg-elevated px-4 text-ink border border-field"
                   >
                     <option value="">
-                      {lang === 'en' ? 'Choose a month...' : 'בחרו חודש...'}
+                      {lang === 'en' ? 'Choose a month…' : 'בחרו חודש…'}
                     </option>
                     {months.map((m) => (
                       <option key={m} value={m}>
                         {m}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </motion.div>
               )}
             </AnimatePresence>
 
             <div className="sm:col-span-2 flex flex-wrap gap-3 pt-2">
-              <button
-                type="submit"
-                className="pressable min-h-12 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
-              >
+              <Button type="submit" variant="ember">
                 {lang === 'en' ? 'Join the list' : 'שליחה והצטרפות'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="pressable min-h-12 rounded-full border border-hairline-inverse px-6 text-sm font-semibold text-ink-inverse hover:bg-inverse-elev"
-              >
+              </Button>
+              <Button variant="outlineInverse" onClick={() => setOpen(false)}>
                 {lang === 'en' ? 'Cancel' : 'ביטול'}
-              </button>
+              </Button>
             </div>
           </motion.form>
         )}
@@ -327,7 +281,7 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
           role="status"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.24, ease: EASE_OUT }}
+          transition={{ duration: 0.22, ease: EASE_OUT }}
           className="mt-6 flex items-center gap-3 rounded-xl surface-pine-band px-5 py-4 text-sm font-medium text-ink-inverse"
         >
           <CheckCircle2 className="h-5 w-5 text-gold shrink-0" aria-hidden="true" />

@@ -1,11 +1,10 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   GO.Land Design Tokens — Single Source of Truth (see DESIGN.md)
-   Apple HIG (clarity, whitespace, ≥44px touch) +
-   Material Design 3 (tonal surfaces, single elevation, state layers) +
-   Microsoft Fluent 2 (strict 4px spacing scale)
-   Palette sampled directly from the 6 real venue photos in src/assets/photos/.
+   GO.Land Design System — Visual DNA sampled from the 6 real venue photos
+   (warm cedar timber beams, Golan volcanic basalt, honey oak lanes,
+    pine geometric VR wall, cognac leather booths, golden-hour Golan hills,
+    Edison lantern amber). Strict 4px scale + concentric border radii.
    ========================================================================== */
 
 @theme {
@@ -37,7 +36,7 @@
   --color-laser-light: var(--accent-laser-on-dark);
   --color-error: var(--state-error);
 
-  /* Borders */
+  /* Hairlines & Field Strokes */
   --color-hairline: var(--border-hairline);
   --color-hairline-inverse: var(--border-hairline-inverse);
   --color-field: var(--border-field);
@@ -47,75 +46,74 @@
   --font-body: 'Assistant', system-ui, -apple-system, sans-serif;
   --font-script: 'Caveat', 'Rubik', cursive;
 
-  /* 4px-Aligned Radii */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
+  /* 4px-Aligned Radii (Concentric: outerRadius = innerRadius + padding) */
+  --radius-xs: 0.25rem;   /* 4px  */
+  --radius-sm: 0.5rem;    /* 8px  */
+  --radius-md: 0.75rem;   /* 12px */
+  --radius-lg: 1rem;      /* 16px */
+  --radius-xl: 1.25rem;   /* 20px */
+  --radius-2xl: 1.5rem;   /* 24px */
   --radius-pill: 9999px;
 
-  /* Elevation */
+  /* Elevation Tiers (declared once: never border + wide shadow together) */
   --shadow-elev-1: var(--elev-1);
   --shadow-elev-2: var(--elev-2);
 }
 
 :root {
-  /* Tier 1–2: Surfaces */
-  --surface-canvas: #F7F1E5;
-  --surface-container: #EDE2CE;
-  --surface-container-high: #E2D2B5;
-  --surface-elevated: #FDF9F2;
-  --surface-inverse: #1C1713;
-  --surface-inverse-elev: #28211B;
-  --surface-pine: #2B4C3B;
-  --surface-pine-deep: #1F382B;
-  --surface-timber: #5C3E28;
+  /* Tier 1–2: Surfaces (sampled directly from src/assets/photos/) */
+  --surface-canvas: #F7F1E5;          /* Golan limestone & warm lodge plaster */
+  --surface-container: #EDE2CE;       /* Kraft runner & light honey oak */
+  --surface-container-high: #E2D2B5;  /* Active tonal surface */
+  --surface-elevated: #FDF9F2;        /* Crisp warm sheet & form control surface */
+  --surface-inverse: #1C1713;         /* Volcanic basalt & iron window mullions */
+  --surface-inverse-elev: #28211B;    /* Elevated basalt tile */
+  --surface-pine: #2B4C3B;            /* GO.Land VR wall & Golan hills */
+  --surface-pine-deep: #1F382B;       /* Pine hover / inactive slot */
+  --surface-timber: #5C3E28;          /* Reclaimed cedar timber beams */
 
-  /* Inks */
-  --ink-primary: #261E18;
-  --ink-muted: #5C4D40;
-  --ink-inverse: #F7F1E5;
-  --ink-inverse-muted: #D7C9B4;
+  /* Inks (WCAG AA/AAA verified against paired surfaces) */
+  --ink-primary: #261E18;             /* 14.57:1 on canvas */
+  --ink-muted: #5C4D40;               /* 7.21:1 on canvas */
+  --ink-inverse: #F7F1E5;             /* 15.80:1 on inverse */
+  --ink-inverse-muted: #D7C9B4;       /* 10.6+:1 on inverse */
 
-  /* Brand & Activity Accents (sampled from real photos, AA+ verified) */
-  --brand-ember: #A8501A;
-  --brand-ember-hover: #8E4113;
-  --brand-ember-text: #9C4814;
-  --brand-gold: #E3B04B;
-  --accent-vr: #235340;
-  --accent-vr-on-dark: #6FA888;
-  --accent-laser: #8F3224;
-  --accent-laser-on-dark: #E3A44E;
-  --state-error: #9E231B;
-  --state-error-on-dark: #F7C7BE;
+  /* Brand & Activity Accents */
+  --brand-ember: #A8501A;             /* 5.49:1 with #FFFFFF */
+  --brand-ember-hover: #8E4113;       /* 7.20:1 with #FFFFFF */
+  --brand-ember-text: #9C4814;        /* 5.57:1 on canvas */
+  --brand-gold: #E3B04B;              /* 8.95:1 on inverse */
+  --accent-vr: #235340;               /* 7.83:1 on canvas */
+  --accent-vr-on-dark: #6FA888;       /* 6.46:1 on inverse */
+  --accent-laser: #8F3224;            /* 7.05:1 on canvas */
+  --accent-laser-on-dark: #E3A44E;    /* 8.20:1 on inverse */
+  --state-error: #9E231B;             /* 6.89:1 on canvas */
+  --state-error-on-dark: #F7C7BE;     /* High contrast on basalt */
 
-  /* Borders */
+  /* Hairlines & Field Strokes */
   --border-hairline: rgba(38, 30, 24, 0.14);
   --border-hairline-inverse: rgba(247, 241, 229, 0.18);
-  --border-field: #7D6A58;
-  --border-field-sand: #705E4E;
+  --border-field: #7D6A58;            /* 4.58:1 on canvas */
 
   /* Focus Rings */
   --focus-light: #8E4113;
   --focus-dark: #E3B04B;
 
-  /* Strict 4px Spacing Scale (Fluent 2) */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-8: 2rem;     /* 32px */
-  --space-10: 2.5rem;  /* 40px */
-  --space-12: 3rem;    /* 48px */
-  --space-16: 4rem;    /* 64px */
-  --space-20: 5rem;    /* 80px */
-  --space-24: 6rem;    /* 96px */
+  /* Strict 4px Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
 
-  /* Typography Fluid Scale */
+  /* Typography Fluid Scale (max <= 2.5x min for WCAG 1.4.4 zoom) */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -123,15 +121,15 @@
   --text-xl: 1.25rem;
   --text-2xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
   --text-3xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
-  --text-hero: clamp(2.25rem, 1.65rem + 3vw, 4.25rem);
+  --text-hero: clamp(2.25rem, 1.65rem + 3vw, 4.5rem);
 
-  /* Touch Targets (Apple HIG + WCAG 2.5.5 / 2.5.8) */
-  --target-min: 2.75rem;     /* 44px */
-  --target-primary: 3rem;    /* 48px */
-  --header-height: 4rem;     /* 64px */
-  --thumb-bar-height: 4.5rem;/* 72px */
+  /* Touch Targets & Landmarks */
+  --target-min: 2.75rem;      /* 44px */
+  --target-primary: 3rem;     /* 48px */
+  --header-height: 4rem;      /* 64px */
+  --thumb-bar-height: 4.5rem; /* 72px */
 
-  /* Elevation Tiers */
+  /* Warm Offset Elevation */
   --elev-1: 0 4px 16px -4px rgba(28, 23, 19, 0.14), 0 1px 4px -1px rgba(28, 23, 19, 0.08);
   --elev-2: 0 16px 40px -12px rgba(28, 23, 19, 0.30), 0 4px 12px -4px rgba(28, 23, 19, 0.14);
 
@@ -143,15 +141,15 @@
   --z-modal: 60;
   --z-toast: 70;
 
-  /* Motion Curves & Durations */
+  /* Motion Tokens (Emil Kowalski — zero ease-in on UI, zero scale(0)) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 120ms;
   --dur-fast: 160ms;
-  --dur-ui: 240ms;
-  --dur-panel: 360ms;
-  --dur-ambient: 34s;
+  --dur-ui: 220ms;
+  --dur-panel: 340ms;
+  --dur-ambient: 36s;
 
   color-scheme: light;
 }
@@ -167,11 +165,18 @@
     scroll-padding-top: calc(var(--header-height) + var(--space-8));
     scroll-padding-bottom: calc(var(--thumb-bar-height) + env(safe-area-inset-bottom, 0px));
     -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--border-field) var(--surface-container);
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
     }
   }
 
@@ -193,7 +198,12 @@
     font-family: var(--font-display);
     color: var(--ink-primary);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.16;
+  }
+
+  h4 {
+    line-height: 1.25;
   }
 
   p, li {
@@ -207,6 +217,7 @@
 
   button, a, summary {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -215,7 +226,7 @@
     border-radius: var(--radius-sm);
   }
 
-  :where(.surface-dark) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  :where(.surface-dark, .surface-pine-band) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline-color: var(--focus-dark);
   }
 
@@ -224,14 +235,19 @@
     overflow-wrap: anywhere;
   }
 
-  /* Ensure form controls never trigger iOS zoom */
+  /* Native form controls prevent iOS auto-zoom and preserve readability */
   input, select, textarea {
     font: inherit;
     font-size: max(1rem, 1em);
   }
+
+  select {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+  }
 }
 
-/* Native dialog reset */
+/* Native <dialog> — modern-web-guidance top-layer & scroll containment */
 dialog.gl-dialog {
   padding: 0;
   border: 0;
@@ -243,9 +259,15 @@ dialog.gl-dialog {
   overflow: visible;
 }
 
+dialog.gl-dialog:modal {
+  overscroll-behavior: contain;
+}
+
 dialog.gl-dialog::backdrop {
   background-color: rgba(20, 15, 11, 0.72);
   backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -254,7 +276,7 @@ dialog.gl-dialog::backdrop {
   }
 }
 
-/* Brand Lock: ALWAYS Latin LTR inside Hebrew RTL text */
+/* Brand Lock: ALWAYS Latin LTR `GO.Land` inside Hebrew RTL text */
 .brand-lock {
   direction: ltr;
   unicode-bidi: isolate;
@@ -274,7 +296,7 @@ dialog.gl-dialog::backdrop {
 :root[lang="he"] .accent-script {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 /* Skip Link (WCAG 2.4.1) */
@@ -306,7 +328,7 @@ dialog.gl-dialog::backdrop {
   white-space: nowrap !important;
 }
 
-/* Surfaces */
+/* Full-bleed Tonal Surface Helpers */
 .surface-dark {
   background-color: var(--surface-inverse);
   color: var(--ink-inverse);
@@ -317,14 +339,17 @@ dialog.gl-dialog::backdrop {
   color: var(--ink-inverse);
 }
 
-.surface-hero-glow {
-  background-image:
-    radial-gradient(at 18% 20%, rgba(168, 80, 26, 0.28) 0px, transparent 52%),
-    radial-gradient(at 84% 16%, rgba(227, 176, 75, 0.22) 0px, transparent 48%),
-    radial-gradient(at 70% 80%, rgba(43, 76, 59, 0.34) 0px, transparent 56%);
+/* Subtle architectural warm-lodge plaster warmth (zero SVG noise) */
+.surface-limestone {
+  background-color: var(--surface-canvas);
+  background-image: linear-gradient(
+    180deg,
+    rgba(237, 226, 206, 0.35) 0%,
+    rgba(247, 241, 229, 0) 100%
+  );
 }
 
-/* Tactile dot-grid strictly for map placeholder & scoreboard backdrop */
+/* Crisp subtle dot grid solely for map placeholder & scoreboard panel */
 .map-dot-grid {
   background-image: radial-gradient(rgba(38, 30, 24, 0.16) 1px, transparent 1px);
   background-size: 24px 24px;
@@ -335,7 +360,7 @@ dialog.gl-dialog::backdrop {
   background-size: 24px 24px;
 }
 
-/* Scrollbar styling */
+/* Horizontal scroller utilities */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -343,13 +368,20 @@ dialog.gl-dialog::backdrop {
   display: none;
 }
 
-/* Natural interaction feedback (compositor-only, hover-gated) */
+/* Optical focus-within ring for compound controls (e.g., Command Palette input row) */
+.compound-focus:focus-within {
+  outline: 3px solid var(--focus-light);
+  outline-offset: -3px;
+}
+
+/* Compositor-only interaction states (hover gated to fine pointer) */
 .pressable {
   transition:
     transform var(--dur-press) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
 .pressable:active:not(:disabled) {
@@ -369,23 +401,23 @@ dialog.gl-dialog::backdrop {
     transition: transform 600ms var(--ease-out);
   }
   .group:hover .photo-zoom,
-  .group:focus-visible .photo-zoom {
+  .group:focus-within .photo-zoom {
     transform: scale(1.04);
   }
 }
 
-/* Edge fades for horizontal scrollers & marquee */
+/* Edge fades for marquee & horizontal scroll rails */
 .edge-fade-mask {
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    black 8%,
-    black 92%,
+    black 7%,
+    black 93%,
     transparent 100%
   );
 }
 
-/* Marquee */
+/* Marquee — strictly paused under hover, focus-within, prefers-reduced-motion, or Pause button */
 @keyframes gl-marquee {
   from {
     transform: translateX(0);
@@ -425,28 +457,27 @@ dialog.gl-dialog::backdrop {
   animation-play-state: paused !important;
 }
 
-/* Ambient Ken-Burns drift on hero (pausable & reduced-motion safe) */
+/* Subtle hero Ken-Burns ambient drift (pausable & reduced-motion safe) */
 @keyframes gl-hero-drift {
   0%, 100% {
-    transform: scale(1.03) translate3d(0, 0, 0);
+    transform: scale(1.02) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.09) translate3d(0, -1.5%, 0);
+    transform: scale(1.07) translate3d(0, -1.2%, 0);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-ambient {
-    animation: gl-hero-drift 22s var(--ease-in-out) infinite;
+    animation: gl-hero-drift 24s var(--ease-in-out) infinite;
   }
 }
 
-.motion-paused .hero-ambient,
-.motion-paused .ambient-pulse {
+.motion-paused .hero-ambient {
   animation-play-state: paused !important;
 }
 
-/* Scroll Progress Rail (logical origin for RTL/LTR) */
+/* Scroll Progress Rail (logical origin RTL/LTR) */
 .scroll-rail {
   transform-origin: left center;
 }
@@ -463,12 +494,12 @@ dialog.gl-dialog::backdrop {
   }
 }
 
-/* Tabular figures everywhere prices, digits, or hours appear */
+/* Tabular numerals for prices, hours, countdown, scores */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Forced Colors / High Contrast Mode support */
+/* High Contrast / Forced Colors support */
 @media (forced-colors: active) {
   .gl-control-border,
   .surface-dark,

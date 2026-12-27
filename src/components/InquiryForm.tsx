@@ -1,17 +1,11 @@
 import { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Send,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Send } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { packages } from '../data/prices';
-import { EASE_OUT } from './MotionPrimitives';
+import { EASE_OUT } from './ui/Motion';
+import { Button } from './ui/Button';
+import { InputField, TextareaField } from './ui/Field';
 import { useToast } from './ToastProvider';
 
 interface InquiryFormProps {
@@ -19,12 +13,14 @@ interface InquiryFormProps {
   variant: 'party' | 'contact';
 }
 
+const fmt = new Intl.NumberFormat('he-IL');
+
 export function InquiryForm({ lang, variant }: InquiryFormProps) {
   const idPrefix = useId();
   const { showToast } = useToast();
   const [submitted, setSubmitted] = useState(false);
 
-  // Party progress stepper state
+  // Party stepper state
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [partyType, setPartyType] = useState<'birthday' | 'barMitzvah'>('birthday');
   const [addLaserTag, setAddLaserTag] = useState(false);
@@ -38,6 +34,7 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
   const [planning, setPlanning] = useState('');
   const [notes, setNotes] = useState('');
   const [comboOpen, setComboOpen] = useState(false);
+  const [comboIdx, setComboIdx] = useState(0);
   const [showExtras, setShowExtras] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
@@ -69,18 +66,18 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
   );
 
   const errors = {
-    name: !name.trim() ? (lang === 'en' ? 'Please enter your name.' : 'נא להזין שם מלא.') : '',
+    name: !name.trim() ? (lang === 'en' ? 'Enter your full name.' : 'נא להזין שם מלא.') : '',
     phone:
       phone.replace(/\D/g, '').length < 7
         ? lang === 'en'
-          ? 'Enter a valid phone number.'
-          : 'נא להזין מספר טלפון תקין.'
+          ? 'Enter a valid phone number with at least 7 digits.'
+          : 'נא להזין מספר טלפון תקין (7 ספרות לפחות).'
         : '',
     email:
       variant === 'contact' && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         ? lang === 'en'
-          ? 'Enter a valid email address.'
-          : 'נא להזין כתובת אימייל תקינה.'
+          ? 'Enter an email like you@example.com.'
+          : 'נא להזין אימייל תקין, למשל you@example.com.'
         : '',
   };
 
@@ -119,7 +116,7 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
         role="status"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.24, ease: EASE_OUT }}
+        transition={{ duration: 0.22, ease: EASE_OUT }}
         className="surface-pine-band rounded-2xl p-6 text-ink-inverse flex flex-col sm:flex-row sm:items-start gap-4"
       >
         <CheckCircle2 className="h-6 w-6 text-gold shrink-0 mt-1" aria-hidden="true" />
@@ -135,17 +132,13 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
           {variant === 'party' && (
             <p className="text-sm font-bold text-gold tabular">
               {lang === 'en'
-                ? `Selected opening estimate: ₪${totalEstimate.toLocaleString()}`
-                : `הערכת פתיחה שנבחרה: ₪${totalEstimate.toLocaleString()}`}
+                ? `Selected opening estimate: ₪${fmt.format(totalEstimate)}`
+                : `הערכת פתיחה שנבחרה: ₪${fmt.format(totalEstimate)}`}
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => setSubmitted(false)}
-            className="pressable mt-2 inline-flex min-h-11 items-center rounded-full border border-hairline-inverse px-5 text-sm font-semibold text-ink-inverse hover:bg-pine-deep"
-          >
+          <Button variant="outlineInverse" size="sm" onClick={() => setSubmitted(false)}>
             {lang === 'en' ? 'Send another message' : 'שליחת פנייה נוספת'}
-          </button>
+          </Button>
         </div>
       </motion.div>
     );
@@ -179,7 +172,7 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
                     className="inline-flex min-h-11 items-center gap-2 text-sm font-bold shrink-0"
                   >
                     <span
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full tabular transition-colors ${
                         done
                           ? 'bg-pine text-ink-inverse'
                           : current
@@ -198,7 +191,7 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
                       <motion.div
                         initial={false}
                         animate={{ scaleX: step > s.id ? 1 : 0 }}
-                        transition={{ duration: 0.24, ease: EASE_OUT }}
+                        transition={{ duration: 0.22, ease: EASE_OUT }}
                         className="h-full scroll-rail bg-pine"
                       />
                     </div>
@@ -220,7 +213,7 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
             transition={{ duration: 0.2, ease: EASE_OUT }}
             className="font-display text-2xl font-extrabold text-gold tabular"
           >
-            ₪{totalEstimate.toLocaleString()}
+            ₪{fmt.format(totalEstimate)}
           </motion.span>
         </div>
 
@@ -228,10 +221,10 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
           {step === 1 && (
             <motion.fieldset
               key="step1"
-              initial={{ opacity: 0, x: 12 }}
+              initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
               className="space-y-4"
             >
               <legend className="font-display text-lg font-bold text-ink mb-3">
@@ -279,7 +272,11 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
                           />
                           <span className="font-display text-lg font-bold">{pkg.title}</span>
                         </span>
-                        <span className={`font-display text-lg font-extrabold tabular ${selected ? 'text-gold' : 'text-ember-text'}`}>
+                        <span
+                          className={`font-display text-lg font-extrabold tabular ${
+                            selected ? 'text-gold' : 'text-ember-text'
+                          }`}
+                        >
                           {pkg.price}
                         </span>
                       </div>
@@ -319,120 +316,84 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
           {step === 2 && (
             <motion.div
               key="step2"
-              initial={{ opacity: 0, x: 12 }}
+              initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
               className="grid gap-4 sm:grid-cols-2"
             >
-              <div className="space-y-2">
-                <label htmlFor={`${idPrefix}-date`} className="block text-sm font-semibold text-ink">
-                  {lang === 'en' ? 'Preferred date' : 'תאריך מועדף'}
-                </label>
-                <input
-                  id={`${idPrefix}-date`}
-                  name="date"
-                  type="date"
-                  enterKeyHint="next"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
-                />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor={`${idPrefix}-children`} className="block text-sm font-semibold text-ink">
-                  {lang === 'en' ? 'Estimated number of children' : 'כמות ילדים משוערת'}
-                </label>
-                <input
-                  id={`${idPrefix}-children`}
-                  name="childrenCount"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  enterKeyHint="next"
-                  value={childrenCount}
-                  onChange={(e) => setChildrenCount(e.target.value.replace(/\D/g, ''))}
-                  className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink tabular"
-                />
-              </div>
+              <InputField
+                id={`${idPrefix}-date`}
+                name="date"
+                type="date"
+                enterKeyHint="next"
+                label={lang === 'en' ? 'Preferred date' : 'תאריך מועדף'}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+              <InputField
+                id={`${idPrefix}-children`}
+                name="childrenCount"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                enterKeyHint="next"
+                className="tabular"
+                label={lang === 'en' ? 'Estimated number of children' : 'כמות ילדים משוערת'}
+                value={childrenCount}
+                onChange={(e) => setChildrenCount(e.target.value.replace(/\D/g, ''))}
+              />
             </motion.div>
           )}
 
           {step === 3 && (
             <motion.div
               key="step3"
-              initial={{ opacity: 0, x: 12 }}
+              initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
               className="grid gap-4 sm:grid-cols-2"
             >
-              <div className="space-y-2">
-                <label htmlFor={`${idPrefix}-name`} className="block text-sm font-semibold text-ink">
-                  {lang === 'en' ? 'Full name *' : 'שם מלא *'}
-                </label>
-                <input
-                  id={`${idPrefix}-name`}
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  enterKeyHint="next"
-                  required
-                  value={name}
-                  aria-invalid={touched.name && Boolean(errors.name)}
-                  aria-describedby={touched.name && errors.name ? `${idPrefix}-name-err` : undefined}
-                  onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
-                />
-                {touched.name && errors.name && (
-                  <p id={`${idPrefix}-name-err`} className="flex items-center gap-1 text-xs font-semibold text-error">
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{errors.name}</span>
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <label htmlFor={`${idPrefix}-phone`} className="block text-sm font-semibold text-ink">
-                  {lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
-                </label>
-                <input
-                  id={`${idPrefix}-phone`}
-                  name="tel"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  enterKeyHint="done"
-                  required
-                  dir="ltr"
-                  value={phone}
-                  aria-invalid={touched.phone && Boolean(errors.phone)}
-                  aria-describedby={touched.phone && errors.phone ? `${idPrefix}-phone-err` : undefined}
-                  onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink text-start"
-                />
-                {touched.phone && errors.phone && (
-                  <p id={`${idPrefix}-phone-err`} className="flex items-center gap-1 text-xs font-semibold text-error">
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{errors.phone}</span>
-                  </p>
-                )}
-              </div>
+              <InputField
+                id={`${idPrefix}-name`}
+                name="name"
+                type="text"
+                autoComplete="name"
+                enterKeyHint="next"
+                required
+                label={lang === 'en' ? 'Full name *' : 'שם מלא *'}
+                value={name}
+                error={touched.name ? errors.name : undefined}
+                onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <InputField
+                id={`${idPrefix}-phone`}
+                name="tel"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                enterKeyHint="done"
+                required
+                dir="ltr"
+                className="text-start tabular"
+                label={lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
+                value={phone}
+                error={touched.phone ? errors.phone : undefined}
+                onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                onChange={(e) => setPhone(e.target.value)}
+              />
             </motion.div>
           )}
         </AnimatePresence>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           {step > 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-              className="pressable inline-flex min-h-12 items-center gap-2 rounded-full border border-field bg-elevated px-5 text-sm font-bold text-ink hover:bg-container-high"
-            >
+            <Button variant="secondary" onClick={() => setStep((s) => (s === 3 ? 2 : 1))}>
               <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
               <span>{lang === 'en' ? 'Back' : 'חזרה'}</span>
-            </button>
+            </Button>
           ) : (
             <span dir="ltr" className="text-xs font-medium text-muted">
               {siteConfig.contact.email}
@@ -440,22 +401,15 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
           )}
 
           {step < 3 ? (
-            <button
-              type="button"
-              onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
-              className="pressable inline-flex min-h-12 items-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
-            >
+            <Button variant="ember" onClick={() => setStep((s) => (s === 1 ? 2 : 3))}>
               <span>{lang === 'en' ? 'Next' : 'הבא'}</span>
               <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-            </button>
+            </Button>
           ) : (
-            <button
-              type="submit"
-              className="pressable inline-flex min-h-12 items-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
-            >
+            <Button type="submit" variant="ember">
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{lang === 'en' ? 'Check a Date' : 'בדיקת תאריך'}</span>
-            </button>
+            </Button>
           )}
         </div>
       </form>
@@ -467,112 +421,71 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
       onSubmit={handleSubmit}
       noValidate
       aria-label={lang === 'en' ? 'Contact inquiry form' : 'טופס יצירת קשר'}
-      className="rounded-2xl bg-container p-6 space-y-5"
+      className="rounded-2xl bg-container p-6 sm:p-8 space-y-5"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label htmlFor={`${idPrefix}-name`} className="block text-sm font-semibold text-ink">
-            {lang === 'en' ? 'Full name *' : 'שם מלא *'}
-          </label>
-          <input
-            id={`${idPrefix}-name`}
-            name="name"
-            type="text"
-            autoComplete="name"
-            enterKeyHint="next"
-            required
-            value={name}
-            aria-invalid={touched.name && Boolean(errors.name)}
-            aria-describedby={touched.name && errors.name ? `${idPrefix}-name-err` : undefined}
-            onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
-          />
-          {touched.name && errors.name && (
-            <p id={`${idPrefix}-name-err`} className="flex items-center gap-1 text-xs font-semibold text-error">
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{errors.name}</span>
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor={`${idPrefix}-phone`} className="block text-sm font-semibold text-ink">
-            {lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
-          </label>
-          <input
-            id={`${idPrefix}-phone`}
-            name="tel"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            enterKeyHint="next"
-            required
-            dir="ltr"
-            value={phone}
-            aria-invalid={touched.phone && Boolean(errors.phone)}
-            aria-describedby={touched.phone && errors.phone ? `${idPrefix}-phone-err` : undefined}
-            onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-            onChange={(e) => setPhone(e.target.value)}
-            className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink text-start"
-          />
-          {touched.phone && errors.phone && (
-            <p id={`${idPrefix}-phone-err`} className="flex items-center gap-1 text-xs font-semibold text-error">
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{errors.phone}</span>
-            </p>
-          )}
-        </div>
+        <InputField
+          id={`${idPrefix}-name`}
+          name="name"
+          type="text"
+          autoComplete="name"
+          enterKeyHint="next"
+          required
+          label={lang === 'en' ? 'Full name *' : 'שם מלא *'}
+          value={name}
+          error={touched.name ? errors.name : undefined}
+          onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <InputField
+          id={`${idPrefix}-phone`}
+          name="tel"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          enterKeyHint="next"
+          required
+          dir="ltr"
+          className="text-start tabular"
+          label={lang === 'en' ? 'Phone number *' : 'מספר טלפון *'}
+          value={phone}
+          error={touched.phone ? errors.phone : undefined}
+          onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+          onChange={(e) => setPhone(e.target.value)}
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label htmlFor={`${idPrefix}-email`} className="block text-sm font-semibold text-ink">
-            {lang === 'en' ? 'Email address *' : 'כתובת אימייל *'}
-          </label>
-          <input
-            id={`${idPrefix}-email`}
-            name="email"
-            type="email"
-            autoComplete="email"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="next"
-            required
-            value={email}
-            aria-invalid={touched.email && Boolean(errors.email)}
-            aria-describedby={touched.email && errors.email ? `${idPrefix}-email-err` : undefined}
-            onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
-          />
-          {touched.email && errors.email && (
-            <p id={`${idPrefix}-email-err`} className="flex items-center gap-1 text-xs font-semibold text-error">
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{errors.email}</span>
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor={`${idPrefix}-date`} className="block text-sm font-semibold text-ink">
-            {lang === 'en' ? 'Preferred date' : 'תאריך מועדף'}
-          </label>
-          <input
-            id={`${idPrefix}-date`}
-            name="date"
-            type="date"
-            enterKeyHint="next"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
-          />
-        </div>
+        <InputField
+          id={`${idPrefix}-email`}
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="next"
+          required
+          label={lang === 'en' ? 'Email address *' : 'כתובת אימייל *'}
+          hint={lang === 'en' ? 'Format: you@example.com' : 'פורמט: you@example.com'}
+          value={email}
+          error={touched.email ? errors.email : undefined}
+          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <InputField
+          id={`${idPrefix}-date`}
+          name="date"
+          type="date"
+          enterKeyHint="next"
+          label={lang === 'en' ? 'Preferred date' : 'תאריך מועדף'}
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
       </div>
 
-      {/* Combobox for event type */}
-      <div className="relative space-y-2">
+      {/* Accessible Combobox for Event Type */}
+      <div className="relative space-y-1">
         <label htmlFor={`${idPrefix}-planning`} className="block text-sm font-semibold text-ink">
           {lang === 'en' ? "What you're planning" : 'מה אתם מתכננים'}
         </label>
@@ -581,17 +494,43 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
           name="planning"
           type="text"
           role="combobox"
+          autoComplete="off"
           aria-expanded={comboOpen && filteredOptions.length > 0}
           aria-controls={`${idPrefix}-planning-list`}
           aria-autocomplete="list"
+          aria-activedescendant={
+            comboOpen && filteredOptions[comboIdx]
+              ? `${idPrefix}-opt-${comboIdx}`
+              : undefined
+          }
           value={planning}
-          onFocus={() => setComboOpen(true)}
+          onFocus={() => {
+            setComboOpen(true);
+            setComboIdx(0);
+          }}
           onBlur={() => window.setTimeout(() => setComboOpen(false), 160)}
+          onKeyDown={(e) => {
+            if (!comboOpen || filteredOptions.length === 0) return;
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setComboIdx((i) => (i + 1) % filteredOptions.length);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setComboIdx((i) => (i - 1 + filteredOptions.length) % filteredOptions.length);
+            } else if (e.key === 'Enter' && filteredOptions[comboIdx]) {
+              e.preventDefault();
+              setPlanning(filteredOptions[comboIdx]);
+              setComboOpen(false);
+            } else if (e.key === 'Escape') {
+              setComboOpen(false);
+            }
+          }}
           onChange={(e) => {
             setPlanning(e.target.value);
             setComboOpen(true);
+            setComboIdx(0);
           }}
-          placeholder={lang === 'en' ? 'Type or pick an option...' : 'הקלידו או בחרו אפשרות...'}
+          placeholder={lang === 'en' ? 'Type or pick an option…' : 'הקלידו או בחרו אפשרות…'}
           className="w-full min-h-12 rounded-md bg-elevated border border-field px-4 text-ink"
         />
         <AnimatePresence>
@@ -605,8 +544,13 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
               transition={{ duration: 0.16, ease: EASE_OUT }}
               className="absolute inset-x-0 top-full mt-1 z-(--z-overlay) max-h-56 overflow-y-auto rounded-xl bg-elevated border border-hairline p-2 shadow-elev-2"
             >
-              {filteredOptions.map((opt) => (
-                <li key={opt} role="option" aria-selected={planning === opt}>
+              {filteredOptions.map((opt, idx) => (
+                <li
+                  key={opt}
+                  id={`${idPrefix}-opt-${idx}`}
+                  role="option"
+                  aria-selected={idx === comboIdx || planning === opt}
+                >
                   <button
                     type="button"
                     onMouseDown={(e) => {
@@ -614,7 +558,11 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
                       setPlanning(opt);
                       setComboOpen(false);
                     }}
-                    className="w-full min-h-11 rounded-lg px-3 text-start text-sm font-semibold text-ink hover:bg-container"
+                    className={`w-full min-h-11 rounded-lg px-3 text-start text-sm font-semibold ${
+                      idx === comboIdx
+                        ? 'bg-pine text-ink-inverse'
+                        : 'text-ink hover:bg-container'
+                    }`}
                   >
                     {opt}
                   </button>
@@ -654,19 +602,18 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="mt-2 space-y-2"
+              className="mt-2"
             >
-              <label htmlFor={`${idPrefix}-notes`} className="block text-sm font-semibold text-ink">
-                {lang === 'en' ? 'Group details or questions' : 'פרטי הקבוצה או שאלות'}
-              </label>
-              <textarea
+              <TextareaField
                 id={`${idPrefix}-notes`}
                 name="notes"
                 rows={3}
+                label={lang === 'en' ? 'Group details or questions' : 'פרטי הקבוצה או שאלות'}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder={lang === 'en' ? 'Tell us about your group...' : 'ספרו לנו על הקבוצה שלכם...'}
-                className="w-full rounded-md bg-elevated border border-field p-4 text-ink"
+                placeholder={
+                  lang === 'en' ? 'Tell us about your group…' : 'ספרו לנו על הקבוצה שלכם…'
+                }
               />
             </motion.div>
           )}
@@ -674,13 +621,10 @@ export function InquiryForm({ lang, variant }: InquiryFormProps) {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-        <button
-          type="submit"
-          className="pressable inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ember px-6 text-sm font-bold text-white hover:bg-ember-hover"
-        >
+        <Button type="submit" variant="ember">
           <Send className="h-4 w-4" aria-hidden="true" />
           <span>{lang === 'en' ? 'Send Message' : 'שליחת הודעה'}</span>
-        </button>
+        </Button>
         <span className="text-xs font-medium text-muted">
           {lang === 'en' ? 'Target inbox: ' : 'תיבת יעד: '}
           <span dir="ltr">{siteConfig.contact.email}</span>
