@@ -130,7 +130,7 @@ export function Layout({
         {/* Floating detached navigation pill (smoothly compacts on scroll) */}
         <header className="sticky top-0 z-(--z-header) px-3 sm:px-6 pt-3 pointer-events-none">
           <div
-            className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full px-3 sm:px-4 transition-all duration-200 ${
+            className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full px-3 sm:px-4 transition-[background-color,box-shadow] duration-200 ease-out ${
               scrolled
                 ? 'min-h-14 bg-elevated/96 backdrop-blur-md shadow-elev-2'
                 : 'min-h-16 bg-elevated/90 backdrop-blur-md shadow-elev-1'

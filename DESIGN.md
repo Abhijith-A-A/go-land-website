@@ -17,8 +17,9 @@ Following a design-system-first workflow anchored in official big-tech systems (
 
 **Why this pairing:** GO.Land is a **mobile-first, bilingual (Hebrew RTL primary / English LTR) family entertainment destination**. Combining Apple HIG's tactile warmth and touch ergonomics with M3's tonal surface layering and Fluent 2's strict 4px spatial rhythm keeps every page warm, neighborly, spacious, and immediately usable by parents, teens, soldiers, and event planners standing in Katzrin on a phone — zero guesswork, zero ad-hoc magic numbers.
 
-### Reused Local Skills (`~/.agents/SKILL_POLICY.md`)
-No duplicate skills were created or installed. This system reuses existing installed skills:
+### Reused & Project-Scoped Skills (`~/.agents/SKILL_POLICY.md`)
+No duplicate global skills were installed. This system reuses existing global skills and encapsulates GO.Land's rules in a project-local skill:
+- `.agents/skills/goland-design-system/SKILL.md` — reusable GO.Land token enforcement & rendered screenshot QA loop (per @Jackmudr's design-system-first method).
 - `modern-web-guidance` — logical properties, RTL, `<dialog>`, forms, validation, scroll-driven animations, WCAG 2.2.2/2.4.11/2.5.8.
 - `impeccable` — craft floor, surface hierarchy, contrast auditing, visual polish.
 - `design-taste-frontend` — art direction grounded in the real venue photographs, plain language, opening clarity.
@@ -199,7 +200,15 @@ Every animation passes the `animate` gate: named purpose, compositor properties 
 
 **Mandatory Motion Controls:**
 1. `@media (prefers-reduced-motion: reduce)` switches spatial motion/parallax/marquee to calm instant/opacity states while preserving final visibility (`opacity: 1`).
-2. Visible **Pause Motion / Play Motion** toggle button in the header — **accessible on both mobile AND desktop** (WCAG 2.2.2) — freezes ambient marquee, hero zoom drift, parallax, and pulsing accents immediately, persisted in `localStorage`.
+2. Visible **Pause Motion / Play Motion** toggle button in the header — **accessible on both mobile AND desktop** (WCAG 2.2.2) — freezes ambient marquee, hero zoom drift, parallax, lantern cones, pointer hints, and pulsing accents immediately, persisted in `localStorage`.
+
+### Creative & Interactive Motion Modules (All Token-Aligned)
+- **`StatsStrip`** — Animated lodge numeric ribbon (`10` Lanes · `24` Laser Players · `6` VR Players · `17+` Modes · `30%` IDF) with scroll-triggered spring count-up and timber ruler ticks.
+- **`ScrollytellingStage`** — Sticky split-screen scroll-choreographed floor explorer with continuous `useScroll` / `useTransform` clip-path curtain wipes, depth parallax layers, rotating lodge elevation compass, and direct chapter jump pills (adapts cleanly to a spring-animated tabbed view on mobile).
+- **`InteractiveVenueMap`** — Interactive SVG architectural lodge blueprint covering all 5 venue zones with click/hover/keyboard lantern cones, **Time-of-Day Ambience Switcher** (`Afternoon` / `Saturday Night` / `League Night`), and live iris-revealed preview card using the real venue photography.
+- **`VenueLensSlider`** — Draggable + keyboard `role="slider"` dual-perspective photo comparator comparing Laser Tag Old West Street ↔ Upper Balcony and Bowling Lodge ↔ Party Mezzanine.
+- **`InteractiveBowlingLane`** — Direct pointer click/drag-to-aim trajectory on the honey-oak SVG lane, spring pin-scatter physics, wood-spark impact burst, strike lane impulse, and live 10-frame scoreboard sheet.
+- **`PointerHint`** — Optional fine-pointer spring-tracked floating context pill (`Drag` / `Explore` / `Inspect`) inside interactive media stages; never hides OS cursor and disables automatically under touch, reduced motion, or Pause Motion.
 
 ---
 

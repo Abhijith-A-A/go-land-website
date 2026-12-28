@@ -65,8 +65,12 @@ export function InteractiveBowlingLane({
   const [pins, setPins] = useState<PinState[]>(freshPins);
   const [lastCallout, setLastCallout] = useState<string>('');
   const [totalScore, setTotalScore] = useState(0);
-  const [frames, setFrames] = useState<number[]>([]);
+  const [frames, setFrames] = useState<{ label: string; isStrike: boolean; isSpare: boolean }[]>([]);
   const [strikes, setStrikes] = useState(0);
+  const [impactFx, setImpactFx] = useState<{ id: number; y: number; big: boolean } | null>(null);
+  const [shakeSeq, setShakeSeq] = useState(0);
+  const draggingAimRef = useRef(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
   const timerRef = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -108,11 +112,20 @@ export function InteractiveBowlingLane({
     return chosenIds;
   };
 
+  const updateAimFromPointer = (clientY: number) => {
+    if (rolling || !svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const svgY = ((clientY - rect.top) / rect.height) * 326;
+    const clamped = Math.max(-42, Math.min(42, Math.round((svgY - 163) * 0.9)));
+    setAimOffset(clamped);
+  };
+
   const resetRack = () => {
     clearTimers();
     setRolling(false);
     setPins(freshPins());
     setLastCallout('');
+    setImpactFx(null);
   };
 
   const rollBall = () => {
@@ -153,16 +166,21 @@ export function InteractiveBowlingLane({
       );
 
       setTotalScore((s) => s + knocked);
-      setFrames((prev) => [...prev.slice(-7), knocked]);
+      setImpactFx(knocked > 0 ? { id: rollId + 1, y: ballEndY, big: isStrike } : null);
       if (isStrike) {
         setStrikes((st) => st + 1);
+        setShakeSeq((n) => n + 1);
         setLastCallout(lang === 'en' ? 'STRIKE!' : 'סטרייק!');
+        setFrames((prev) => [...prev.slice(-9), { label: 'X', isStrike: true, isSpare: false }]);
       } else if (isSpare) {
         setLastCallout(lang === 'en' ? 'SPARE!' : 'ספייר!');
+        setFrames((prev) => [...prev.slice(-9), { label: '/', isStrike: false, isSpare: true }]);
       } else if (knocked === 0) {
         setLastCallout(lang === 'en' ? 'Gutter!' : 'החטאה!');
+        setFrames((prev) => [...prev.slice(-9), { label: '-', isStrike: false, isSpare: false }]);
       } else {
         setLastCallout(lang === 'en' ? `${knocked} pins` : `${knocked} פינים`);
+        setFrames((prev) => [...prev.slice(-9), { label: String(knocked), isStrike: false, isSpare: false }]);
       }
     }, impactDelay);
 
@@ -170,7 +188,11 @@ export function InteractiveBowlingLane({
       setRolling(false);
     }, impactDelay + 560);
 
-    timerRef.current.push(t1, t2);
+    const t3 = window.setTimeout(() => {
+      setImpactFx(null);
+    }, impactDelay + 820);
+
+    timerRef.current.push(t1, t2, t3);
   };
 
   const standingNow = pins.filter((p) => !p.fallen).length;
@@ -185,8 +207,8 @@ export function InteractiveBowlingLane({
           </h3>
           <p className="text-sm sm:text-base text-ink-inverse-muted">
             {lang === 'en'
-              ? 'Line up your hook and power, then roll right down the honey-oak boards.'
-              : 'כוונו את הזווית והעוצמה, וגלגלו ישר על מסלול העץ.'}
+              ? 'Drag directly on the lane or use the sliders to curve your throw into the pocket.'
+              : 'גררו ישירות על המסלול או השתמשו בסליידרים כדי לכוון את הזריקה.'}
           </p>
         </div>
 
@@ -215,18 +237,42 @@ export function InteractiveBowlingLane({
       </div>
 
       {/* Interactive Perspective Wood Lane Canvas (SVG, Zero Video) */}
-      <div
+      <motion.div
+        key={`lane-shake-${shakeSeq}`}
         dir="ltr"
+        initial={false}
+        animate={
+          shakeSeq > 0 && !reduce && !paused
+            ? { x: [0, -5, 5, -3, 2, 0] }
+            : { x: 0 }
+        }
+        transition={{ duration: 0.34, ease: EASE_OUT }}
         className="relative overflow-hidden rounded-xl bg-inverse border border-hairline-inverse"
       >
         <svg
+          ref={svgRef}
           viewBox="0 0 640 326"
-          className="w-full h-auto block select-none"
+          onPointerDown={(e) => {
+            draggingAimRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            updateAimFromPointer(e.clientY);
+          }}
+          onPointerMove={(e) => {
+            if (draggingAimRef.current) updateAimFromPointer(e.clientY);
+          }}
+          onPointerUp={(e) => {
+            draggingAimRef.current = false;
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }}
+          onPointerCancel={() => {
+            draggingAimRef.current = false;
+          }}
+          className="w-full h-auto block select-none cursor-crosshair touch-none"
           role="img"
           aria-label={
             lang === 'en'
-              ? 'Interactive honey-oak bowling lane with 10 pins and aim guide'
-              : 'מסלול באולינג אינטראקטיבי מעץ עם 10 פינים וקו כיוון'
+              ? 'Interactive honey-oak bowling lane with 10 pins and drag-to-aim guide'
+              : 'מסלול באולינג אינטראקטיבי מעץ עם 10 פינים וקו כיוון בגרירה'
           }
         >
           <defs>
@@ -357,6 +403,44 @@ export function InteractiveBowlingLane({
               <circle cx="-1" cy="0" r="2.3" fill="#F7F1E5" opacity="0.75" />
             </motion.g>
           )}
+          {/* Impact shockwave ring & golden spark burst */}
+          {impactFx && !reduce && !paused && (
+            <g key={`fx-${impactFx.id}`} pointerEvents="none">
+              <motion.circle
+                cx={454}
+                cy={impactFx.y}
+                r={16}
+                fill="none"
+                stroke="#E3B04B"
+                strokeWidth="3"
+                initial={{ scale: 0.6, opacity: 0.9 }}
+                animate={{ scale: impactFx.big ? 5.2 : 3.2, opacity: 0 }}
+                transition={{ duration: 0.56, ease: EASE_OUT }}
+                style={{ transformOrigin: `454px ${impactFx.y}px` }}
+              />
+              {Array.from({ length: impactFx.big ? 12 : 7 }).map((_, i) => {
+                const angle = (i / (impactFx.big ? 12 : 7)) * Math.PI * 2;
+                const dist = impactFx.big ? 68 + (i % 3) * 18 : 44 + (i % 2) * 14;
+                return (
+                  <motion.circle
+                    key={i}
+                    cx={454}
+                    cy={impactFx.y}
+                    r={impactFx.big ? 4 : 3}
+                    fill={i % 2 === 0 ? '#E3B04B' : '#F7F1E5'}
+                    initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+                    animate={{
+                      x: Math.cos(angle) * dist,
+                      y: Math.sin(angle) * dist,
+                      opacity: 0,
+                      scale: 0.4,
+                    }}
+                    transition={{ duration: 0.58, ease: EASE_OUT }}
+                  />
+                );
+              })}
+            </g>
+          )}
         </svg>
 
         {/* Crisp callout banner on strike / spare / pins */}
@@ -376,7 +460,7 @@ export function InteractiveBowlingLane({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
       {/* Controls row: Aim + Power + Action Buttons */}
       <div className="grid gap-5 lg:grid-cols-12 lg:items-end">
@@ -462,17 +546,19 @@ export function InteractiveBowlingLane({
           ) : (
             frames.map((f, idx) => (
               <motion.span
-                key={`${idx}-${f}`}
+                key={`${idx}-${f.label}`}
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={SPRING_PLAYFUL}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-sm font-display text-xs font-extrabold tabular ${
-                  f === 10
+                  f.isStrike
                     ? 'bg-gold text-inverse'
-                    : 'bg-inverse border border-hairline-inverse text-ink-inverse'
+                    : f.isSpare
+                      ? 'bg-ember text-white'
+                      : 'bg-inverse border border-hairline-inverse text-ink-inverse'
                 }`}
               >
-                {f === 10 ? 'X' : f}
+                {f.label}
               </motion.span>
             ))
           )}

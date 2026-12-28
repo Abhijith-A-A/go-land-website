@@ -9,11 +9,16 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { HeroStage } from '../components/HeroStage';
+import { StatsStrip } from '../components/StatsStrip';
+import { ScrollytellingStage } from '../components/ScrollytellingStage';
+import { InteractiveVenueMap } from '../components/InteractiveVenueMap';
 import { InteractiveBowlingLane } from '../components/InteractiveBowlingLane';
+import { VenueLensSlider } from '../components/VenueLensSlider';
 import { CountdownBanner } from '../components/CountdownBanner';
 import { DetailDrawer, type DrawerPayload } from '../components/DetailDrawer';
 import { LightboxModal } from '../components/LightboxModal';
 import { VisitEstimator } from '../components/VisitEstimator';
+import { PointerHint } from '../components/PointerHint';
 import { Brand, BrandOnDark, renderWithBrand } from '../components/Brand';
 import { Button } from '../components/ui/Button';
 import {
@@ -244,64 +249,68 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
       {/* ===== 1. FULL-BLEED INTERACTIVE 4-SCENE LODGE HERO ===== */}
       <HeroStage lang={lang} motionPaused={motionPaused} onNavigate={onNavigate} />
 
-      {/* ===== 2. NEIGHBORS STORY BAND (SCROLL CURTAIN REVEAL) ===== */}
+      {/* ===== 2. NEIGHBORS STORY BAND (SCROLL CURTAIN REVEAL) + ANIMATED STATS ===== */}
       <SectionBand tone="limestone">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <Reveal paused={motionPaused} className="lg:col-span-7 space-y-5">
-            <h2
-              className="font-display font-extrabold text-ink"
-              style={{ fontSize: 'var(--text-3xl)' }}
-            >
-              <KineticHeadline
-                text={
-                  lang === 'en'
-                    ? 'The Golan finally has a place to gather.'
-                    : 'לגולן יש סוף סוף מקום להיפגש בו.'
-                }
-                paused={motionPaused}
-                as="span"
-              />
-            </h2>
-            <p className="text-lg text-muted leading-relaxed max-w-[60ch]">
-              {lang === 'en' ? (
-                <>
-                  Bring the kids on a weekday afternoon, meet friends on a Saturday night, or
-                  celebrate a bar mitzvah without driving to Tiberias. Founded by Alan and Chana
-                  Frazin, <Brand /> is built for families, friends, teams, youth groups, and IDF
-                  units across the Golan.
-                </>
-              ) : (
-                <>
-                  הביאו את הילדים אחר הצהריים, היפגשו עם חברים במוצאי שבת, או חגגו בר מצווה בלי
-                  לנסוע לטבריה. <Brand /> הוקם על ידי אלן וחנה פרזין — נבנה למשפחות, חברים, תנועות
-                  נוער, חברות ויחידות צה״ל מרחבי הגולן.
-                </>
-              )}
-            </p>
-            <Button variant="secondary" size="sm" onClick={() => onNavigate('about')}>
-              <span>{lang === 'en' ? 'Our story' : 'הסיפור שלנו'}</span>
-              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-            </Button>
-          </Reveal>
-
-          <ScrollCurtain paused={motionPaused} className="lg:col-span-5">
-            <figure className="space-y-2">
-              <div className="aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
-                <img
-                  src={venuePhotos.vrArena}
-                  alt={galleryPhotos[3].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
+        <div className="space-y-12">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <Reveal paused={motionPaused} className="lg:col-span-7 space-y-5">
+              <h2
+                className="font-display font-extrabold text-ink"
+                style={{ fontSize: 'var(--text-3xl)' }}
+              >
+                <KineticHeadline
+                  text={
+                    lang === 'en'
+                      ? 'The Golan finally has a place to gather.'
+                      : 'לגולן יש סוף סוף מקום להיפגש בו.'
+                  }
+                  paused={motionPaused}
+                  as="span"
                 />
-              </div>
-              <figcaption className="text-xs font-medium text-muted">
-                {lang === 'en' ? 'VR missions for up to 6 players' : 'משימות VR עד 6 שחקנים'}
-              </figcaption>
-            </figure>
-          </ScrollCurtain>
+              </h2>
+              <p className="text-lg text-muted leading-relaxed max-w-[60ch]">
+                {lang === 'en' ? (
+                  <>
+                    Bring the kids on a weekday afternoon, meet friends on a Saturday night, or
+                    celebrate a bar mitzvah without driving to Tiberias. Founded by Alan and Chana
+                    Frazin, <Brand /> is built for families, friends, teams, youth groups, and IDF
+                    units across the Golan.
+                  </>
+                ) : (
+                  <>
+                    הביאו את הילדים אחר הצהריים, היפגשו עם חברים במוצאי שבת, או חגגו בר מצווה בלי
+                    לנסוע לטבריה. <Brand /> הוקם על ידי אלן וחנה פרזין — נבנה למשפחות, חברים, תנועות
+                    נוער, חברות ויחידות צה״ל מרחבי הגולן.
+                  </>
+                )}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => onNavigate('about')}>
+                <span>{lang === 'en' ? 'Our story' : 'הסיפור שלנו'}</span>
+                <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+              </Button>
+            </Reveal>
+
+            <ScrollCurtain paused={motionPaused} className="lg:col-span-5">
+              <figure className="space-y-2">
+                <div className="aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
+                  <img
+                    src={venuePhotos.vrArena}
+                    alt={galleryPhotos[3].alt[lang]}
+                    width={2000}
+                    height={1116}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption className="text-xs font-medium text-muted">
+                  {lang === 'en' ? 'VR missions for up to 6 players' : 'משימות VR עד 6 שחקנים'}
+                </figcaption>
+              </figure>
+            </ScrollCurtain>
+          </div>
+
+          <StatsStrip lang={lang} paused={motionPaused} />
         </div>
       </SectionBand>
 
@@ -548,7 +557,17 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </div>
       </SectionBand>
 
-      {/* ===== 5. INTERACTIVE PHYSICS BOWLING LANE MINI-STAGE ===== */}
+      {/* ===== 5. STICKY SCROLL-CHOREOGRAPHED FLOOR EXPLORER ===== */}
+      <SectionBand tone="dark">
+        <ScrollytellingStage lang={lang} paused={motionPaused} onNavigate={onNavigate} />
+      </SectionBand>
+
+      {/* ===== 6. INTERACTIVE LODGE BLUEPRINT & TIME-OF-DAY LIGHTING ===== */}
+      <SectionBand tone="container">
+        <InteractiveVenueMap lang={lang} paused={motionPaused} onNavigate={onNavigate} />
+      </SectionBand>
+
+      {/* ===== 7. INTERACTIVE PHYSICS BOWLING LANE MINI-STAGE ===== */}
       <SectionBand tone="dark">
         <Reveal paused={motionPaused}>
           <InteractiveBowlingLane
@@ -559,9 +578,13 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </Reveal>
       </SectionBand>
 
-      {/* ===== 6. ZIGZAG ATTRACTION SPOTLIGHTS (SPOTLIGHT + PARALLAX) ===== */}
+      {/* ===== 8. DUAL-PERSPECTIVE PHOTO LENS COMPARATOR + ZIGZAG SPOTLIGHTS ===== */}
       <SectionBand tone="container">
         <div className="space-y-16 sm:space-y-24">
+          <VenueLensSlider lang={lang} paused={motionPaused} />
+
+          <Hairline />
+
           {/* Row 1: Bowling */}
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
@@ -664,26 +687,28 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </Reveal>
 
             <div className="lg:col-span-7 lg:order-2 order-1">
-              <SpotlightFrame paused={motionPaused} className="aspect-[2000/1116] rounded-2xl bg-inverse">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={activeLaser.id}
-                    src={activeLaser.src}
-                    alt={activeLaser.alt}
-                    width={2000}
-                    height={1116}
-                    initial={
-                      disableMotion
-                        ? { opacity: 0.4 }
-                        : { opacity: 0.25, clipPath: 'circle(24% at 50% 50%)', scale: 1.04 }
-                    }
-                    animate={{ opacity: 1, clipPath: 'circle(125% at 50% 50%)', scale: 1 }}
-                    exit={{ opacity: 0.25 }}
-                    transition={{ duration: 0.42, ease: EASE_OUT }}
-                    className="h-full w-full object-cover"
-                  />
-                </AnimatePresence>
-              </SpotlightFrame>
+              <PointerHint label={lang === 'en' ? 'Move lantern' : 'הזיזו פנס'} paused={motionPaused}>
+                <SpotlightFrame paused={motionPaused} className="aspect-[2000/1116] rounded-2xl bg-inverse">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeLaser.id}
+                      src={activeLaser.src}
+                      alt={activeLaser.alt}
+                      width={2000}
+                      height={1116}
+                      initial={
+                        disableMotion
+                          ? { opacity: 0.4 }
+                          : { opacity: 0.25, clipPath: 'circle(24% at 50% 50%)', scale: 1.04 }
+                      }
+                      animate={{ opacity: 1, clipPath: 'circle(125% at 50% 50%)', scale: 1 }}
+                      exit={{ opacity: 0.25 }}
+                      transition={{ duration: 0.42, ease: EASE_OUT }}
+                      className="h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                </SpotlightFrame>
+              </PointerHint>
             </div>
           </div>
 

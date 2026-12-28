@@ -205,6 +205,18 @@ export function HeroStage({ lang, motionPaused, onNavigate }: HeroStageProps) {
         className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-28 pb-10 sm:pb-14 space-y-8 will-change-transform"
       >
         <div className="max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-inverse/75 border border-hairline-inverse px-4 py-1.5 backdrop-blur-sm">
+            <span className="relative inline-flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+              <span className="gl-beacon-ring absolute inset-0 rounded-full bg-gold" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" />
+            </span>
+            <span className="text-xs font-bold text-ink-inverse">
+              {lang === 'en'
+                ? 'Opening Summer 2028 · Delek Mall, Katzrin'
+                : 'פותחים בקיץ 2028 · קניון דלק, קצרין'}
+            </span>
+          </div>
+
           <h1
             id="page-heading"
             tabIndex={-1}

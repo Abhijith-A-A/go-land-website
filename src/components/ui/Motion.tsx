@@ -1,8 +1,10 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
+  animate,
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -141,7 +143,7 @@ export function ScrollCurtain({ children, className = '', paused = false }: Scro
     offset: ['start 96%', 'start 42%'],
   });
   const clipInset = useTransform(scrollYProgress, [0, 1], [6, 0]);
-  const radius = useTransform(scrollYProgress, [0, 1], [28, 20]);
+  const radius = useTransform(scrollYProgress, [0, 1], [24, 16]);
   const scale = useTransform(scrollYProgress, [0, 1], [1.05, 1]);
   const clipPath = useTransform(
     [clipInset, radius],
@@ -489,6 +491,50 @@ export function RollingNumber({ value, className = '' }: RollingNumberProps) {
   );
 }
 
+interface CountUpNumberProps {
+  target: number;
+  suffix?: string;
+  paused?: boolean;
+  className?: string;
+}
+
+/**
+ * Scroll-triggered spring count-up number for lodge scoreboard highlights.
+ * Renders the final target immediately under reduced motion or Pause Motion.
+ */
+export function CountUpNumber({
+  target,
+  suffix = '',
+  paused = false,
+  className = '',
+}: CountUpNumberProps) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 'some' });
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(reduce || paused ? target : 0);
+
+  useEffect(() => {
+    if (reduce || paused) {
+      setDisplay(target);
+      return;
+    }
+    if (!inView) return;
+    const ctrl = animate(0, target, {
+      duration: 0.9,
+      ease: EASE_OUT,
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => ctrl.stop();
+  }, [inView, target, reduce, paused]);
+
+  return (
+    <span ref={ref} className={`tabular inline-block ${className}`} dir="ltr">
+      {display}
+      {suffix}
+    </span>
+  );
+}
+
 /**
  * Subtle warm Edison-lantern dust motes rising gently in basalt hero bands.
  * Zero purple/neon glow. Compositor transform + opacity only.
@@ -509,7 +555,7 @@ export function GoldenMotes({ paused = false }: { paused?: boolean }) {
   if (reduce || paused) return null;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[2]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-base">
       {MOTES.map((m, idx) => (
         <span
           key={idx}

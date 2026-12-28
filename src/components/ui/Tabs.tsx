@@ -108,7 +108,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={`inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 rounded-full p-1 ${
+      className={`inline-flex self-start w-fit max-w-full overflow-x-auto no-scrollbar items-center gap-1 rounded-full p-1 ${
         dark
           ? 'bg-inverse-elev border border-hairline-inverse'
           : 'bg-container border border-hairline'

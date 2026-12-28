@@ -652,6 +652,61 @@ input[type="range"].gl-range::-moz-range-thumb {
   perspective: 1100px;
 }
 
+/* Blueprint lantern cone breath (compositor opacity only) */
+@keyframes gl-lantern-breath {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl-lantern-active {
+    animation: gl-lantern-breath 3.6s var(--ease-in-out) infinite;
+  }
+}
+
+.motion-paused .gl-lantern-active {
+  animation-play-state: paused !important;
+}
+
+/* Subtle pulsing status beacon for live hero badge */
+@keyframes gl-beacon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl-beacon-ring {
+    animation: gl-beacon-pulse 2.4s var(--ease-out) infinite;
+  }
+}
+
+.motion-paused .gl-beacon-ring {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* Venue lens comparator grabber line & touch behavior */
+.lens-slider-track {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Scrollytelling pinned viewport height (desktop) */
+.scrolly-sticky-frame {
+  top: calc(var(--header-height) + var(--space-8));
+}
+
 /* Scroll Progress Rail (logical origin RTL/LTR) */
 .scroll-rail {
   transform-origin: left center;
