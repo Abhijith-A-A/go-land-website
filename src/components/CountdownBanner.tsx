@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cake, CheckCircle2 } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
-import { EASE_OUT } from './ui/Motion';
+import { EASE_OUT, RollingNumber } from './ui/Motion';
 import { Button } from './ui/Button';
 import { InputField, SelectField } from './ui/Field';
 import { useToast } from './ToastProvider';
@@ -129,7 +129,7 @@ export function CountdownBanner({ lang, compact = false }: CountdownBannerProps)
               className="min-w-20 rounded-md bg-inverse-elev border border-hairline-inverse px-4 py-3 text-center"
             >
               <div className="font-display text-2xl font-extrabold leading-none text-gold tabular">
-                {String(u.value).padStart(2, '0')}
+                <RollingNumber value={String(u.value).padStart(2, '0')} />
               </div>
               <div className="mt-1 text-xs font-semibold text-ink-inverse-muted">{u.label}</div>
             </div>

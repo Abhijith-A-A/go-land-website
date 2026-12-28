@@ -1,9 +1,16 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { InquiryForm } from '../components/InquiryForm';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Button } from '../components/ui/Button';
-import { ParallaxFrame, Reveal } from '../components/ui/Motion';
+import {
+  ParallaxFrame,
+  Reveal,
+  RollingNumber,
+  SPRING_UI,
+} from '../components/ui/Motion';
 import { SubpageShell } from '../components/ui/Surface';
+import { Tabs } from '../components/ui/Tabs';
 import { galleryPhotos, venuePhotos } from '../data/photos';
 import { packages } from '../data/prices';
 import type { PageId } from '../data/nav';
@@ -17,6 +24,32 @@ interface PageProps {
 const fmt = new Intl.NumberFormat('he-IL');
 
 export function PartiesPage({ lang, motionPaused, onNavigate }: PageProps) {
+  const [pkg, setPkg] = useState<'birthday' | 'barMitzvah'>('birthday');
+  const [addLaser, setAddLaser] = useState(false);
+
+  const isBirthday = pkg === 'birthday';
+  const basePrice = isBirthday ? 2000 : 6000;
+  const laserPrice = isBirthday ? 700 : 1750;
+  const totalPrice = basePrice + (addLaser ? laserPrice : 0);
+
+  const segments = isBirthday
+    ? [
+        { key: 'bowl', label: lang === 'en' ? '1 hr Bowling' : 'שעה באולינג', flex: 2, cls: 'bg-ember text-white' },
+        { key: 'vr', label: lang === 'en' ? 'VR Game' : 'משחק VR', flex: 1, cls: 'bg-pine text-ink-inverse' },
+        { key: 'food', label: lang === 'en' ? 'Hot dog & fries' : 'נקניקייה וצ׳יפס', flex: 1, cls: 'bg-timber text-ink-inverse' },
+        ...(addLaser
+          ? [{ key: 'laser', label: lang === 'en' ? 'Laser Tag' : 'לייזר טאג', flex: 1, cls: 'bg-laser text-ink-inverse' }]
+          : []),
+      ]
+    : [
+        { key: 'bowl', label: lang === 'en' ? '2 hr Bowling' : 'שעתיים באולינג', flex: 3, cls: 'bg-ember text-white' },
+        { key: 'vr', label: lang === 'en' ? 'VR Game' : 'משחק VR', flex: 1.4, cls: 'bg-pine text-ink-inverse' },
+        { key: 'food', label: lang === 'en' ? 'Burger & fries' : 'המבורגר וצ׳יפס', flex: 2, cls: 'bg-timber text-ink-inverse' },
+        ...(addLaser
+          ? [{ key: 'laser', label: lang === 'en' ? 'Laser Tag' : 'לייזר טאג', flex: 1.4, cls: 'bg-laser text-ink-inverse' }]
+          : []),
+      ];
+
   return (
     <SubpageShell>
       <Breadcrumbs
@@ -53,6 +86,77 @@ export function PartiesPage({ lang, motionPaused, onNavigate }: PageProps) {
         alt={galleryPhotos[2].alt[lang]}
         className="aspect-[2000/1116] rounded-2xl"
       />
+
+      {/* Interactive Party Configurator with Animated Breakdown Strip & Rolling Scoreboard */}
+      <Reveal paused={motionPaused} className="surface-dark scoreboard-dot-grid rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl font-extrabold text-gold">
+              {lang === 'en' ? 'Configure your celebration' : 'בנו את החגיגה שלכם'}
+            </h2>
+            <p className="text-sm text-ink-inverse-muted">
+              {isBirthday
+                ? lang === 'en'
+                  ? '2 hours · up to 20 children'
+                  : 'שעתיים · עד 20 ילדים'
+                : lang === 'en'
+                  ? '5 hours · up to 50 children'
+                  : '5 שעות · עד 50 ילדים'}
+            </p>
+          </div>
+          <Tabs
+            dark
+            layoutId="partyPkgSwitch"
+            label={lang === 'en' ? 'Party package' : 'סוג חבילה'}
+            value={pkg}
+            onChange={(next) => setPkg(next)}
+            options={[
+              { value: 'birthday', label: lang === 'en' ? 'Birthday Party' : 'יום הולדת' },
+              { value: 'barMitzvah', label: lang === 'en' ? 'Bar / Bat Mitzvah' : 'בר / בת מצווה' },
+            ]}
+          />
+        </div>
+
+        {/* Animated proportional party flow bar */}
+        <div className="flex flex-col sm:flex-row gap-2 overflow-hidden rounded-xl bg-inverse p-2 border border-hairline-inverse">
+          {segments.map((seg) => (
+            <motion.div
+              key={seg.key}
+              layout
+              transition={SPRING_UI}
+              style={{ flex: seg.flex }}
+              className={`rounded-lg px-4 py-3 text-center text-xs sm:text-sm font-bold whitespace-nowrap ${seg.cls}`}
+            >
+              {seg.label}
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-2">
+          <label className="flex min-h-14 items-center gap-3 rounded-xl bg-inverse-elev border border-hairline-inverse px-5 py-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={addLaser}
+              onChange={(e) => setAddLaser(e.target.checked)}
+              className="h-5 w-5 accent-gold shrink-0"
+            />
+            <span className="text-sm font-bold text-ink-inverse tabular">
+              {lang === 'en'
+                ? `Add Laser Tag for the group (+₪${fmt.format(laserPrice)})`
+                : `הוספת לייזר טאג לקבוצה (+₪${fmt.format(laserPrice)})`}
+            </span>
+          </label>
+
+          <div className="text-start sm:text-end">
+            <p className="text-xs font-semibold text-ink-inverse-muted">
+              {lang === 'en' ? 'Opening package price' : 'מחיר פתיחה לחבילה'}
+            </p>
+            <p className="font-display text-4xl sm:text-5xl font-extrabold text-gold tabular leading-none">
+              <RollingNumber value={`₪${fmt.format(totalPrice)}`} />
+            </p>
+          </div>
+        </div>
+      </Reveal>
 
       <div className="grid gap-6 md:grid-cols-2">
         <Reveal paused={motionPaused} className="rounded-2xl bg-container p-6 space-y-3">
@@ -165,7 +269,7 @@ export function GroupsEventsPage({ lang, motionPaused, onNavigate }: PageProps) 
         </label>
 
         <p className="font-display text-3xl font-extrabold text-ember-text tabular">
-          ₪{fmt.format(addVr ? 1675 : 1300)}
+          <RollingNumber value={`₪${fmt.format(addVr ? 1675 : 1300)}`} />
         </p>
       </div>
 

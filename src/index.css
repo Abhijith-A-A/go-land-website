@@ -460,21 +460,196 @@ dialog.gl-dialog::backdrop {
 /* Subtle hero Ken-Burns ambient drift (pausable & reduced-motion safe) */
 @keyframes gl-hero-drift {
   0%, 100% {
-    transform: scale(1.02) translate3d(0, 0, 0);
+    transform: scale(1.03) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.07) translate3d(0, -1.2%, 0);
+    transform: scale(1.09) translate3d(-0.6%, -1.2%, 0);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-ambient {
-    animation: gl-hero-drift 24s var(--ease-in-out) infinite;
+    animation: gl-hero-drift 22s var(--ease-in-out) infinite;
   }
 }
 
 .motion-paused .hero-ambient {
   animation-play-state: paused !important;
+}
+
+/* Rising warm Edison-lantern dust motes (compositor transform + opacity only) */
+@keyframes gl-mote-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  55% {
+    transform: translate3d(18px, -240px, 0) scale(1.1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(-12px, -480px, 0) scale(0.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl-mote {
+    animation-name: gl-mote-rise;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+.motion-paused .gl-mote {
+  animation-play-state: paused !important;
+  opacity: 0 !important;
+}
+
+/* Hero scene switcher auto-progress bar */
+@keyframes gl-scene-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scene-progress-bar {
+  transform-origin: left center;
+}
+:root[dir="rtl"] .scene-progress-bar {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-progress-active {
+    animation: gl-scene-progress 6.5s linear forwards;
+  }
+}
+
+.motion-paused .scene-progress-active,
+.scene-switcher:hover .scene-progress-active,
+.scene-switcher:focus-within .scene-progress-active {
+  animation-play-state: paused !important;
+}
+
+/* Interactive warm lantern spotlight (fine pointer hover only) */
+.spotlight-overlay {
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(227, 176, 75, 0.24) 0%,
+    rgba(168, 80, 26, 0.1) 36%,
+    rgba(28, 23, 19, 0.56) 76%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-host:hover .spotlight-overlay {
+    opacity: 1;
+  }
+}
+
+.motion-paused .spotlight-overlay {
+  opacity: 0 !important;
+}
+
+/* Native CSS Scroll-Driven Carousel Slide Focus (modern-web-guidance) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes gl-strip-enter {
+      from {
+        opacity: 0.72;
+        transform: scale(0.93);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @keyframes gl-strip-exit {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0.72;
+        transform: scale(0.93);
+      }
+    }
+
+    .filmstrip-card {
+      animation:
+        gl-strip-enter auto linear backwards,
+        gl-strip-exit auto linear forwards;
+      animation-timeline: view(inline);
+      animation-range: entry, exit;
+    }
+  }
+}
+
+.motion-paused .filmstrip-card {
+  animation: none !important;
+}
+
+/* Tactile warm-lodge range slider (bowling power/spin & VR players) */
+input[type="range"].gl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].gl-range::-webkit-slider-runnable-track {
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--range-track, var(--surface-container-high));
+}
+
+input[type="range"].gl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-top: -8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-gold);
+  border: 3px solid var(--surface-inverse);
+  box-shadow: var(--elev-1);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+input[type="range"].gl-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"].gl-range::-moz-range-track {
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--range-track, var(--surface-container-high));
+}
+
+input[type="range"].gl-range::-moz-range-thumb {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-gold);
+  border: 3px solid var(--surface-inverse);
+  box-shadow: var(--elev-1);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+/* Subtle perspective host for 3D tilt cards */
+.perspective-host {
+  perspective: 1100px;
 }
 
 /* Scroll Progress Rail (logical origin RTL/LTR) */

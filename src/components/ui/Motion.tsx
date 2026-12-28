@@ -2,9 +2,13 @@ import { useRef, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
   motion,
+  useAnimationFrame,
+  useMotionValue,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
+  useVelocity,
 } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
@@ -25,7 +29,13 @@ export const SPRING_UI = {
 export const SPRING_PLAYFUL = {
   type: 'spring' as const,
   stiffness: 320,
+  damping: 22,
+};
+
+export const SPRING_TILT = {
+  stiffness: 260,
   damping: 24,
+  mass: 0.6,
 };
 
 interface RevealProps {
@@ -33,26 +43,121 @@ interface RevealProps {
   className?: string;
   delay?: number;
   paused?: boolean;
+  distance?: number;
 }
 
 /**
- * Subtle scroll-entry reveal that ALWAYS finishes at visible opacity: 1.
+ * Crisp scroll-entry reveal that ALWAYS finishes at visible opacity: 1.
  */
-export function Reveal({ children, className = '', delay = 0, paused = false }: RevealProps) {
+export function Reveal({
+  children,
+  className = '',
+  delay = 0,
+  paused = false,
+  distance = 22,
+}: RevealProps) {
   const reduce = useReducedMotion();
   if (reduce || paused) {
     return <div className={className}>{children}</div>;
   }
   return (
     <motion.div
-      initial={{ opacity: 0.92, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0.01, y: distance, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.38, delay: delay / 1000, ease: EASE_OUT }}
+      transition={{ duration: 0.46, delay: delay / 1000, ease: EASE_OUT }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+interface KineticHeadlineProps {
+  text: string;
+  className?: string;
+  delay?: number;
+  paused?: boolean;
+  as?: 'h1' | 'h2' | 'h3' | 'span';
+}
+
+/**
+ * Masked word-by-word kinetic reveal (emil-design-eng compositor clip/translate).
+ * Stays instant and fully legible under reduced motion or Pause Motion.
+ */
+export function KineticHeadline({
+  text,
+  className = '',
+  delay = 0,
+  paused = false,
+  as = 'span',
+}: KineticHeadlineProps) {
+  const reduce = useReducedMotion();
+  const words = text.split(' ');
+  const Tag = as;
+
+  if (reduce || paused) {
+    return <Tag className={className}>{text}</Tag>;
+  }
+
+  return (
+    <Tag className={className}>
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom pb-1 -mb-1">
+          <motion.span
+            className="inline-block will-change-transform"
+            initial={{ y: '62%' }}
+            whileInView={{ y: '0%' }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{
+              duration: 0.46,
+              delay: delay + idx * 0.05,
+              ease: EASE_OUT,
+            }}
+          >
+            {word}
+            {idx < words.length - 1 ? '\u00A0' : ''}
+          </motion.span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+interface ScrollCurtainProps {
+  children: ReactNode;
+  className?: string;
+  paused?: boolean;
+}
+
+/**
+ * Scroll-entry clip-path curtain reveal for editorial venue photography.
+ */
+export function ScrollCurtain({ children, className = '', paused = false }: ScrollCurtainProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 96%', 'start 42%'],
+  });
+  const clipInset = useTransform(scrollYProgress, [0, 1], [6, 0]);
+  const radius = useTransform(scrollYProgress, [0, 1], [28, 20]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1.05, 1]);
+  const clipPath = useTransform(
+    [clipInset, radius],
+    ([inset, r]) => `inset(${inset}% ${inset}% ${inset}% ${inset}% round ${r}px)`
+  );
+
+  if (reduce || paused) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ clipPath, scale }} className="will-change-transform overflow-hidden rounded-2xl">
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
@@ -88,7 +193,7 @@ export function ParallaxFrame({
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
+  const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
 
   return (
     <div ref={ref} className={`relative overflow-hidden bg-inverse ${className}`}>
@@ -100,10 +205,325 @@ export function ParallaxFrame({
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
-        style={reduce || paused ? undefined : { y, scale: 1.08 }}
+        style={reduce || paused ? undefined : { y, scale: 1.11 }}
         className={`h-full w-full object-cover ${imgClassName}`}
       />
       {children}
+    </div>
+  );
+}
+
+interface TiltStageProps {
+  children: ReactNode;
+  className?: string;
+  maxTilt?: number;
+  paused?: boolean;
+}
+
+/**
+ * Physics-spring 3D perspective tilt card with warm lantern specular sheen.
+ * Strictly gated to fine pointer hover devices & respects Pause Motion.
+ */
+export function TiltStage({
+  children,
+  className = '',
+  maxTilt = 5.5,
+  paused = false,
+}: TiltStageProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion();
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const rx = useSpring(rawRx, SPRING_TILT);
+  const ry = useSpring(rawRy, SPRING_TILT);
+  const [sheen, setSheen] = useState({ x: 50, y: 50, active: false });
+
+  const canTilt =
+    !reduce &&
+    !paused &&
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canTilt || e.pointerType !== 'mouse' || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    rawRy.set((px - 0.5) * maxTilt * 2);
+    rawRx.set((0.5 - py) * maxTilt * 2);
+    setSheen({ x: px * 100, y: py * 100, active: true });
+  };
+
+  const handleLeave = () => {
+    rawRx.set(0);
+    rawRy.set(0);
+    setSheen((s) => ({ ...s, active: false }));
+  };
+
+  if (reduce || paused) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div className={`perspective-host ${className}`}>
+      <motion.div
+        ref={ref}
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
+        style={{
+          rotateX: rx,
+          rotateY: ry,
+          transformStyle: 'preserve-3d',
+        }}
+        className="relative h-full w-full will-change-transform rounded-2xl overflow-hidden"
+      >
+        {children}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 rounded-2xl"
+          style={{
+            opacity: sheen.active ? 1 : 0,
+            background: `radial-gradient(360px circle at ${sheen.x}% ${sheen.y}%, rgba(227, 176, 75, 0.16), transparent 62%)`,
+          }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+interface SpotlightFrameProps {
+  children: ReactNode;
+  className?: string;
+  paused?: boolean;
+}
+
+/**
+ * Interactive warm Edison-lantern pointer spotlight (modern-web-guidance pattern).
+ * Zero React re-renders on pointer move: updates CSS custom properties directly.
+ */
+export function SpotlightFrame({ children, className = '', paused = false }: SpotlightFrameProps) {
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (paused || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty('--spot-x', `${x}%`);
+    e.currentTarget.style.setProperty('--spot-y', `${y}%`);
+  };
+
+  return (
+    <div
+      onPointerMove={handleMove}
+      className={`spotlight-host relative overflow-hidden ${className}`}
+    >
+      {children}
+      <div
+        aria-hidden="true"
+        className="spotlight-overlay pointer-events-none absolute inset-0 z-10"
+      />
+    </div>
+  );
+}
+
+interface MagneticWrapProps {
+  children: ReactNode;
+  strength?: number;
+  paused?: boolean;
+  className?: string;
+}
+
+/**
+ * Subtle spring cursor magnet for primary hero actions (fine pointer only).
+ */
+export function MagneticWrap({
+  children,
+  strength = 0.18,
+  paused = false,
+  className = '',
+}: MagneticWrapProps) {
+  const reduce = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 320, damping: 20 });
+  const y = useSpring(rawY, { stiffness: 320, damping: 20 });
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || paused || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+    rawX.set(Math.max(-6, Math.min(6, dx)));
+    rawY.set(Math.max(-4, Math.min(4, dy)));
+  };
+
+  const reset = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  if (reduce || paused) return <div className={className}>{children}</div>;
+
+  return (
+    <motion.div
+      onPointerMove={handleMove}
+      onPointerLeave={reset}
+      style={{ x, y }}
+      className={`inline-flex ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+interface VelocityMarqueeProps {
+  items: string[];
+  baseVelocity?: number;
+  paused?: boolean;
+  ariaLabel: string;
+}
+
+/**
+ * Scroll-velocity-reactive horizontal ticker.
+ * Gently speeds up and reverses momentum as visitors scroll, while
+ * pausing immediately on hover, focus, reduced motion, or Pause Motion.
+ */
+export function VelocityMarquee({
+  items,
+  baseVelocity = -2.2,
+  paused = false,
+  ariaLabel,
+}: VelocityMarqueeProps) {
+  const reduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const baseX = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    damping: 50,
+    stiffness: 380,
+  });
+  const velocityFactor = useTransform(smoothVelocity, [0, 1400], [0, 3.8], {
+    clamp: false,
+  });
+  const directionFactor = useRef(1);
+
+  const x = useTransform(baseX, (v) => {
+    const wrapped = ((v % 50) + 50) % 50;
+    return `${-wrapped}%`;
+  });
+
+  useAnimationFrame((_, delta) => {
+    if (reduce || paused || hovered) return;
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const dirSign = isRtl ? -1 : 1;
+    let moveBy = directionFactor.current * baseVelocity * dirSign * (delta / 1000);
+    const vf = velocityFactor.get();
+    if (vf < -0.1) directionFactor.current = -1;
+    else if (vf > 0.1) directionFactor.current = 1;
+    moveBy += directionFactor.current * moveBy * Math.min(2.6, Math.abs(vf));
+    baseX.set(baseX.get() + moveBy);
+  });
+
+  return (
+    <div
+      dir="ltr"
+      aria-label={ariaLabel}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      className="surface-pine-band overflow-hidden py-4 border-y border-hairline-inverse select-none"
+    >
+      <div className="edge-fade-mask overflow-hidden">
+        <motion.div
+          style={reduce || paused ? undefined : { x }}
+          className="flex w-max items-center gap-10 will-change-transform"
+        >
+          {[...items, ...items, ...items, ...items].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              aria-hidden={idx >= items.length}
+              className="inline-flex items-center gap-10 font-display text-sm sm:text-base font-bold text-ink-inverse whitespace-nowrap"
+            >
+              <span>{item}</span>
+              <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+            </span>
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+interface RollingNumberProps {
+  value: string | number;
+  className?: string;
+}
+
+/**
+ * Mechanical lodge scoreboard rolling number transition (tabular numerals).
+ */
+export function RollingNumber({ value, className = '' }: RollingNumberProps) {
+  const reduce = useReducedMotion();
+  const str = String(value);
+
+  if (reduce) {
+    return <span className={`tabular inline-block ${className}`}>{str}</span>;
+  }
+
+  return (
+    <span className={`inline-flex overflow-hidden tabular ${className}`} dir="ltr">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={str}
+          initial={{ y: '68%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-68%', opacity: 0 }}
+          transition={{ duration: 0.24, ease: EASE_OUT }}
+          className="inline-block will-change-transform"
+        >
+          {str}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/**
+ * Subtle warm Edison-lantern dust motes rising gently in basalt hero bands.
+ * Zero purple/neon glow. Compositor transform + opacity only.
+ */
+const MOTES = [
+  { left: '8%', bottom: '-4%', size: 4, dur: 11, delay: 0 },
+  { left: '18%', bottom: '-8%', size: 3, dur: 13, delay: 2.2 },
+  { left: '31%', bottom: '-5%', size: 5, dur: 15, delay: 4.1 },
+  { left: '46%', bottom: '-6%', size: 3, dur: 12, delay: 1.4 },
+  { left: '58%', bottom: '-4%', size: 4, dur: 14, delay: 5.5 },
+  { left: '72%', bottom: '-7%', size: 3, dur: 10.5, delay: 0.8 },
+  { left: '84%', bottom: '-5%', size: 5, dur: 16, delay: 3.3 },
+  { left: '92%', bottom: '-6%', size: 3, dur: 12.5, delay: 6.1 },
+];
+
+export function GoldenMotes({ paused = false }: { paused?: boolean }) {
+  const reduce = useReducedMotion();
+  if (reduce || paused) return null;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[2]">
+      {MOTES.map((m, idx) => (
+        <span
+          key={idx}
+          className="gl-mote absolute rounded-full bg-gold/65 will-change-transform"
+          style={{
+            left: m.left,
+            bottom: m.bottom,
+            width: `${m.size}px`,
+            height: `${m.size}px`,
+            animationDuration: `${m.dur}s`,
+            animationDelay: `${m.delay}s`,
+          }}
+        />
+      ))}
     </div>
   );
 }

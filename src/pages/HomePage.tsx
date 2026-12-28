@@ -1,39 +1,36 @@
-import { useMemo, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   Clock,
   Expand,
   Heart,
-  MessageCircle,
-  Phone,
   ShieldCheck,
   UtensilsCrossed,
 } from 'lucide-react';
+import { HeroStage } from '../components/HeroStage';
+import { InteractiveBowlingLane } from '../components/InteractiveBowlingLane';
 import { CountdownBanner } from '../components/CountdownBanner';
 import { DetailDrawer, type DrawerPayload } from '../components/DetailDrawer';
 import { LightboxModal } from '../components/LightboxModal';
 import { VisitEstimator } from '../components/VisitEstimator';
 import { Brand, BrandOnDark, renderWithBrand } from '../components/Brand';
-import { Button, LinkButton } from '../components/ui/Button';
+import { Button } from '../components/ui/Button';
 import {
   EASE_OUT,
+  KineticHeadline,
   ParallaxFrame,
   Reveal,
-  SplitButton,
+  ScrollCurtain,
+  SpotlightFrame,
+  TiltStage,
+  VelocityMarquee,
 } from '../components/ui/Motion';
 import { Hairline, SectionBand } from '../components/ui/Surface';
 import { Tabs } from '../components/ui/Tabs';
 import { useToast } from '../components/ToastProvider';
 import { homePriceHighlights, packages } from '../data/prices';
 import { galleryPhotos, venuePhotos, type PhotoCategory } from '../data/photos';
-import { siteConfig } from '../data/siteConfig';
 import type { PageId } from '../data/nav';
 
 interface HomePageProps {
@@ -44,14 +41,8 @@ interface HomePageProps {
 
 export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
   const reduce = useReducedMotion();
+  const disableMotion = Boolean(reduce || motionPaused);
   const { showToast } = useToast();
-  const heroRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const heroImgY = useTransform(heroScroll, [0, 1], ['0%', '12%']);
-  const heroCopyY = useTransform(heroScroll, [0, 1], ['0%', '6%']);
 
   const [drawerItem, setDrawerItem] = useState<DrawerPayload | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -248,158 +239,42 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
           'סגור בשבתות ובחגים',
         ];
 
-  const disableMotion = Boolean(reduce || motionPaused);
-
-  // Asymmetric magazine spans for the "all" gallery view
-  const masonrySpan = (idx: number) => {
-    if (galleryFilter !== 'all') return 'sm:col-span-6 lg:col-span-4';
-    const spans = [
-      'sm:col-span-12 lg:col-span-7',
-      'sm:col-span-12 lg:col-span-5',
-      'sm:col-span-6 lg:col-span-4',
-      'sm:col-span-6 lg:col-span-4',
-      'sm:col-span-6 lg:col-span-4',
-      'sm:col-span-12 lg:col-span-12',
-    ];
-    return spans[idx] ?? 'sm:col-span-6 lg:col-span-4';
-  };
-
   return (
     <div>
-      {/* ===== 1. FULL-BLEED ARCHITECTURAL LODGE HERO ===== */}
-      <section
-        ref={heroRef}
-        className="surface-dark relative -mt-20 pt-20 overflow-hidden min-h-[84svh] flex flex-col justify-end"
-      >
-        <motion.div
-          style={disableMotion ? undefined : { y: heroImgY }}
-          className="absolute inset-0"
-          aria-hidden="true"
-        >
-          <img
-            src={venuePhotos.bowlingLodge}
-            alt=""
-            width={2000}
-            height={1116}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className={`h-full w-full object-cover object-center ${
-              disableMotion ? '' : 'hero-ambient'
-            }`}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-inverse via-inverse/75 sm:via-inverse/60 to-inverse/25" />
-          <div className="absolute inset-0 bg-radial-[at_85%_70%] from-inverse/55 via-transparent to-transparent ltr:bg-radial-[at_15%_70%]" />
-        </motion.div>
+      {/* ===== 1. FULL-BLEED INTERACTIVE 4-SCENE LODGE HERO ===== */}
+      <HeroStage lang={lang} motionPaused={motionPaused} onNavigate={onNavigate} />
 
-        <motion.div
-          style={disableMotion ? undefined : { y: heroCopyY }}
-          className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-28 pb-14 sm:pb-20 space-y-8"
-        >
-          <div className="max-w-3xl space-y-4">
-            <h1
-              id="page-heading"
-              tabIndex={-1}
-              className="font-display font-extrabold text-ink-inverse leading-[1.04] tracking-tight focus-visible:outline-gold"
-              style={{ fontSize: 'var(--text-hero)' }}
-            >
-              <BrandOnDark />
-              <span
-                className="block mt-2 accent-script text-gold font-bold"
-                style={{ fontSize: 'var(--text-3xl)' }}
-              >
-                {siteConfig.tagline[lang]}
-              </span>
-            </h1>
-            <p className="max-w-[58ch] text-lg sm:text-xl text-ink-inverse/95 font-medium leading-relaxed">
-              {lang === 'en'
-                ? 'Ten bowling lanes, a 6-player multiplayer VR arena, two-level laser tag, and a Glatt kosher meat kitchen and bar — at Delek Mall, Katzrin.'
-                : 'עשרה מסלולי באולינג, זירת VR ל-6 שחקנים, לייזר טאג דו-קומתי, ומטבח בשרי גלאט כשר ובר — בקניון דלק, קצרין.'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <SplitButton
-              primaryLabel={lang === 'en' ? 'Plan a Party' : 'תכנון מסיבה או אירוע'}
-              onPrimary={() => onNavigate('parties')}
-              menuAriaLabel={lang === 'en' ? 'More booking options' : 'אפשרויות הזמנה נוספות'}
-              actions={[
-                {
-                  label: lang === 'en' ? 'Groups & Corporate Events' : 'קבוצות ואירועי חברה',
-                  onClick: () => onNavigate('groups-events'),
-                },
-                {
-                  label: lang === 'en' ? 'Prices & Opening Hours' : 'מחירים ושעות פתיחה',
-                  onClick: () => onNavigate('prices-hours'),
-                },
-                {
-                  label: lang === 'en' ? 'Soldiers & IDF (30% off)' : 'חיילים וצה״ל (30% הנחה)',
-                  onClick: () => onNavigate('soldiers'),
-                },
-              ]}
-            />
-
-            <LinkButton
-              href={siteConfig.contact.whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              variant="pine"
-            >
-              <MessageCircle className="h-4 w-4 text-gold" aria-hidden="true" />
-              <span>WhatsApp</span>
-            </LinkButton>
-
-            <LinkButton href={siteConfig.contact.phoneHref} variant="outlineInverse">
-              <Phone className="h-4 w-4 text-gold" aria-hidden="true" />
-              <span dir="ltr" className="tabular">{siteConfig.contact.phoneDisplay}</span>
-            </LinkButton>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ===== 2. COURTYARD PAIRED-VIEW WELCOME & PAUSABLE TICKER ===== */}
-      <SectionBand tone="limestone" className="pb-12 sm:pb-16">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-          <Reveal paused={motionPaused} className="lg:col-span-4 hidden lg:block">
-            <figure className="space-y-2">
-              <div className="aspect-[2000/1116] overflow-hidden rounded-xl bg-inverse">
-                <img
-                  src={venuePhotos.laserTagEntrance}
-                  alt={galleryPhotos[5].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption className="text-xs font-medium text-muted">
-                {lang === 'en' ? 'Timber & basalt entrance, Katzrin' : 'כניסת עץ ובזלת, קצרין'}
-              </figcaption>
-            </figure>
-          </Reveal>
-
-          <Reveal paused={motionPaused} className="lg:col-span-4 text-center space-y-4 px-2">
+      {/* ===== 2. NEIGHBORS STORY BAND (SCROLL CURTAIN REVEAL) ===== */}
+      <SectionBand tone="limestone">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <Reveal paused={motionPaused} className="lg:col-span-7 space-y-5">
             <h2
               className="font-display font-extrabold text-ink"
-              style={{ fontSize: 'var(--text-2xl)' }}
+              style={{ fontSize: 'var(--text-3xl)' }}
             >
-              {lang === 'en' ? (
-                <>The Golan’s first home for play, food & celebration</>
-              ) : (
-                <>הבית הראשון בגולן למשחק, אוכל וחגיגות</>
-              )}
+              <KineticHeadline
+                text={
+                  lang === 'en'
+                    ? 'The Golan finally has a place to gather.'
+                    : 'לגולן יש סוף סוף מקום להיפגש בו.'
+                }
+                paused={motionPaused}
+                as="span"
+              />
             </h2>
-            <p className="text-base text-muted leading-relaxed mx-auto max-w-[44ch]">
+            <p className="text-lg text-muted leading-relaxed max-w-[60ch]">
               {lang === 'en' ? (
                 <>
-                  Founded by longtime residents Alan and Chana Frazin — built for families,
-                  friends, youth groups, offices, and IDF units across the Heights.
+                  Bring the kids on a weekday afternoon, meet friends on a Saturday night, or
+                  celebrate a bar mitzvah without driving to Tiberias. Founded by Alan and Chana
+                  Frazin, <Brand /> is built for families, friends, teams, youth groups, and IDF
+                  units across the Golan.
                 </>
               ) : (
                 <>
-                  נוסד על ידי תושבי הגולן אלן וחנה פרזין — נבנה למשפחות, חברים, תנועות נוער,
-                  חברות ויחידות צה״ל מרחבי הגולן.
+                  הביאו את הילדים אחר הצהריים, היפגשו עם חברים במוצאי שבת, או חגגו בר מצווה בלי
+                  לנסוע לטבריה. <Brand /> הוקם על ידי אלן וחנה פרזין — נבנה למשפחות, חברים, תנועות
+                  נוער, חברות ויחידות צה״ל מרחבי הגולן.
                 </>
               )}
             </p>
@@ -409,9 +284,9 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </Button>
           </Reveal>
 
-          <Reveal delay={60} paused={motionPaused} className="lg:col-span-4">
-            <figure className="space-y-2 lg:translate-y-4">
-              <div className="aspect-[2000/1116] overflow-hidden rounded-xl bg-inverse">
+          <ScrollCurtain paused={motionPaused} className="lg:col-span-5">
+            <figure className="space-y-2">
+              <div className="aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
                 <img
                   src={venuePhotos.vrArena}
                   alt={galleryPhotos[3].alt[lang]}
@@ -426,32 +301,18 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
                 {lang === 'en' ? 'VR missions for up to 6 players' : 'משימות VR עד 6 שחקנים'}
               </figcaption>
             </figure>
-          </Reveal>
+          </ScrollCurtain>
         </div>
       </SectionBand>
 
-      {/* Slim pausable venue highlights ticker (WCAG 2.2.2 Pause button lives in header) */}
-      <div
-        aria-label={lang === 'en' ? 'Highlights ticker' : 'תקציר האטרקציות'}
-        className="surface-pine-band marquee-shell overflow-hidden py-4 border-y border-hairline-inverse"
-      >
-        <div className="edge-fade-mask overflow-hidden">
-          <div className="marquee-track items-center gap-8">
-            {[...marqueeItems, ...marqueeItems].map((item, idx) => (
-              <span
-                key={`${item}-${idx}`}
-                aria-hidden={idx >= marqueeItems.length}
-                className="inline-flex items-center gap-8 font-display text-sm sm:text-base font-bold text-ink-inverse whitespace-nowrap"
-              >
-                <span>{item}</span>
-                <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* ===== 3. SCROLL-VELOCITY-REACTIVE KINETIC MARQUEE (PAUSABLE) ===== */}
+      <VelocityMarquee
+        items={marqueeItems}
+        paused={motionPaused}
+        ariaLabel={lang === 'en' ? 'Highlights ticker' : 'תקציר האטרקציות'}
+      />
 
-      {/* ===== 3. ASYMMETRIC BENTO SHOWCASE (SEMANTIC NON-NESTED CONTROLS) ===== */}
+      {/* ===== 4. ASYMMETRIC BENTO SHOWCASE WITH 3D TILT CARDS ===== */}
       <SectionBand tone="canvas">
         <div className="space-y-10">
           <div className="max-w-2xl space-y-2">
@@ -471,227 +332,234 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
           <div className="grid gap-6 md:grid-cols-12">
             {/* Tile 1: Bowling — 7 cols */}
             <Reveal paused={motionPaused} className="md:col-span-7">
-              <article className="group hover-lift relative aspect-[2000/1116] w-full overflow-hidden rounded-2xl bg-inverse">
-                <img
-                  src={venuePhotos.bowlingLodge}
-                  alt={galleryPhotos[0].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="photo-zoom h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/50 to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => setDrawerItem(drawerPayloads.bowling)}
-                  aria-label={
-                    lang === 'en' ? 'Open Bowling details' : 'פתח פרטים על באולינג'
-                  }
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
-                />
-                <button
-                  type="button"
-                  aria-pressed={savedIds.includes('bowling')}
-                  aria-label={
-                    lang === 'en' ? 'Save Bowling to your list' : 'שמור את הבאולינג לרשימה'
-                  }
-                  onClick={() =>
-                    toggleSave('bowling', lang === 'en' ? 'Bowling' : 'באולינג')
-                  }
-                  className="pressable absolute top-4 end-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/80 text-ink-inverse hover:bg-ember"
-                >
-                  <Heart
-                    className={`h-5 w-5 ${savedIds.includes('bowling') ? 'fill-gold text-gold' : ''}`}
-                    aria-hidden="true"
+              <TiltStage paused={motionPaused} className="h-full">
+                <article className="group relative aspect-[2000/1116] w-full overflow-hidden rounded-2xl bg-inverse">
+                  <img
+                    src={venuePhotos.bowlingLodge}
+                    alt={galleryPhotos[0].alt[lang]}
+                    width={2000}
+                    height={1116}
+                    loading="lazy"
+                    decoding="async"
+                    className="photo-zoom h-full w-full object-cover"
                   />
-                </button>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col items-start sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
-                  <div className="space-y-1">
-                    <h3 className="font-display text-2xl font-extrabold text-ink-inverse">
-                      {lang === 'en' ? '10 Bowling Lanes' : '10 מסלולי באולינג'}
-                    </h3>
-                    <p className="text-sm text-ink-inverse-muted tabular">
-                      {lang === 'en' ? (
-                        'Shoes included · ₪40 peak / ₪35 off-peak'
-                      ) : (
-                        <>
-                          כולל נעליים · <span dir="ltr" className="inline-block">₪40</span> שיא /{' '}
-                          <span dir="ltr" className="inline-block">₪35</span> שפל
-                        </>
-                      )}
-                    </p>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/45 to-transparent" />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem(drawerPayloads.bowling)}
+                    aria-label={lang === 'en' ? 'Open Bowling details' : 'פתח פרטים על באולינג'}
+                    className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={savedIds.includes('bowling')}
+                    aria-label={lang === 'en' ? 'Save Bowling to your list' : 'שמור את הבאולינג לרשימה'}
+                    onClick={() => toggleSave('bowling', lang === 'en' ? 'Bowling' : 'באולינג')}
+                    className="pressable absolute top-4 end-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/80 text-ink-inverse hover:bg-ember"
+                  >
+                    <Heart
+                      className={`h-5 w-5 ${savedIds.includes('bowling') ? 'fill-gold text-gold' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col items-start sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+                    <div className="space-y-1">
+                      <h3 className="font-display text-2xl font-extrabold text-ink-inverse">
+                        {lang === 'en' ? '10 Bowling Lanes' : '10 מסלולי באולינג'}
+                      </h3>
+                      <p className="text-sm text-ink-inverse-muted tabular">
+                        {lang === 'en' ? (
+                          'Shoes included · ₪40 peak / ₪35 off-peak'
+                        ) : (
+                          <>
+                            כולל נעליים · <span dir="ltr" className="inline-block">₪40</span> שיא /{' '}
+                            <span dir="ltr" className="inline-block">₪35</span> שפל
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ember px-4 text-sm font-bold text-white shrink-0">
+                      <span>{lang === 'en' ? 'Details' : 'לפרטים'}</span>
+                      <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                    </span>
                   </div>
-                  <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ember px-4 text-sm font-bold text-white shrink-0">
-                    <span>{lang === 'en' ? 'Details' : 'לפרטים'}</span>
-                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-                  </span>
-                </div>
-              </article>
+                </article>
+              </TiltStage>
             </Reveal>
 
             {/* Tile 2: Laser Tag — 5 cols */}
             <Reveal delay={60} paused={motionPaused} className="md:col-span-5">
-              <article className="group hover-lift relative aspect-[2000/1116] md:aspect-auto md:h-full md:min-h-80 w-full overflow-hidden rounded-2xl bg-inverse">
-                <img
-                  src={venuePhotos.laserTagSaloon}
-                  alt={galleryPhotos[1].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="photo-zoom h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/50 to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => setDrawerItem(drawerPayloads['laser-tag'])}
-                  aria-label={
-                    lang === 'en' ? 'Open Laser Tag details' : 'פתח פרטים על לייזר טאג'
-                  }
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
-                />
-                <button
-                  type="button"
-                  aria-pressed={savedIds.includes('laser-tag')}
-                  aria-label={
-                    lang === 'en' ? 'Save Laser Tag to your list' : 'שמור את הלייזר טאג לרשימה'
-                  }
-                  onClick={() =>
-                    toggleSave('laser-tag', lang === 'en' ? 'Laser Tag' : 'לייזר טאג')
-                  }
-                  className="pressable absolute top-4 end-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/80 text-ink-inverse hover:bg-laser"
-                >
-                  <Heart
-                    className={`h-5 w-5 ${savedIds.includes('laser-tag') ? 'fill-gold text-gold' : ''}`}
-                    aria-hidden="true"
+              <TiltStage paused={motionPaused} className="h-full">
+                <article className="group relative aspect-[2000/1116] md:aspect-auto md:h-full md:min-h-80 w-full overflow-hidden rounded-2xl bg-inverse">
+                  <img
+                    src={venuePhotos.laserTagSaloon}
+                    alt={galleryPhotos[1].alt[lang]}
+                    width={2000}
+                    height={1116}
+                    loading="lazy"
+                    decoding="async"
+                    className="photo-zoom h-full w-full object-cover"
                   />
-                </button>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-6 space-y-1">
-                  <h3 className="font-display text-2xl font-extrabold text-ink-inverse">
-                    {lang === 'en' ? 'Two-Level Laser Tag' : 'לייזר טאג דו-קומתי'}
-                  </h3>
-                  <p className="text-sm text-ink-inverse-muted tabular">
-                    {lang === 'en' ? (
-                      'Up to 24 players · ₪45 (3 games ₪110)'
-                    ) : (
-                      <>
-                        עד 24 שחקנים · <span dir="ltr" className="inline-block">₪45</span> (3 משחקים{' '}
-                        <span dir="ltr" className="inline-block">₪110</span>)
-                      </>
-                    )}
-                  </p>
-                </div>
-              </article>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/45 to-transparent" />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem(drawerPayloads['laser-tag'])}
+                    aria-label={lang === 'en' ? 'Open Laser Tag details' : 'פתח פרטים על לייזר טאג'}
+                    className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={savedIds.includes('laser-tag')}
+                    aria-label={lang === 'en' ? 'Save Laser Tag to your list' : 'שמור את הלייזר טאג לרשימה'}
+                    onClick={() => toggleSave('laser-tag', lang === 'en' ? 'Laser Tag' : 'לייזר טאג')}
+                    className="pressable absolute top-4 end-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/80 text-ink-inverse hover:bg-laser"
+                  >
+                    <Heart
+                      className={`h-5 w-5 ${savedIds.includes('laser-tag') ? 'fill-gold text-gold' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-6 space-y-1">
+                    <h3 className="font-display text-2xl font-extrabold text-ink-inverse">
+                      {lang === 'en' ? 'Two-Level Laser Tag' : 'לייזר טאג דו-קומתי'}
+                    </h3>
+                    <p className="text-sm text-ink-inverse-muted tabular">
+                      {lang === 'en' ? (
+                        'Up to 24 players · ₪45 (3 games ₪110)'
+                      ) : (
+                        <>
+                          עד 24 שחקנים · <span dir="ltr" className="inline-block">₪45</span> (3 משחקים{' '}
+                          <span dir="ltr" className="inline-block">₪110</span>)
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </article>
+              </TiltStage>
             </Reveal>
 
             {/* Tile 3: VR Arena — 4 cols */}
             <Reveal delay={90} paused={motionPaused} className="md:col-span-4 h-full">
-              <article className="group hover-lift relative aspect-[2000/1116] md:h-full md:min-h-60 w-full overflow-hidden rounded-2xl bg-inverse">
-                <img
-                  src={venuePhotos.vrArena}
-                  alt={galleryPhotos[3].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="photo-zoom h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/45 to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => setDrawerItem(drawerPayloads.vr)}
-                  aria-label={
-                    lang === 'en' ? 'Open VR Arena details' : 'פתח פרטים על זירת VR'
-                  }
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 space-y-1">
-                  <h3 className="font-display text-xl font-extrabold text-ink-inverse">
-                    {lang === 'en' ? '6-Player VR Arena' : 'זירת VR ל-6 שחקנים'}
-                  </h3>
-                  <p className="text-sm text-ink-inverse-muted tabular">
-                    {lang === 'en' ? (
-                      '15 min · ₪45 (3 games ₪110)'
-                    ) : (
-                      <>
-                        15 דקות · <span dir="ltr" className="inline-block">₪45</span> (3 משחקים{' '}
-                        <span dir="ltr" className="inline-block">₪110</span>)
-                      </>
-                    )}
-                  </p>
-                </div>
-              </article>
+              <TiltStage paused={motionPaused} className="h-full">
+                <article className="group relative aspect-[2000/1116] md:h-full md:min-h-60 w-full overflow-hidden rounded-2xl bg-inverse">
+                  <img
+                    src={venuePhotos.vrArena}
+                    alt={galleryPhotos[3].alt[lang]}
+                    width={2000}
+                    height={1116}
+                    loading="lazy"
+                    decoding="async"
+                    className="photo-zoom h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/40 to-transparent" />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem(drawerPayloads.vr)}
+                    aria-label={lang === 'en' ? 'Open VR Arena details' : 'פתח פרטים על זירת VR'}
+                    className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 space-y-1">
+                    <h3 className="font-display text-xl font-extrabold text-ink-inverse">
+                      {lang === 'en' ? '6-Player VR Arena' : 'זירת VR ל-6 שחקנים'}
+                    </h3>
+                    <p className="text-sm text-ink-inverse-muted tabular">
+                      {lang === 'en' ? (
+                        '15 min · ₪45 (3 games ₪110)'
+                      ) : (
+                        <>
+                          15 דקות · <span dir="ltr" className="inline-block">₪45</span> (3 משחקים{' '}
+                          <span dir="ltr" className="inline-block">₪110</span>)
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </article>
+              </TiltStage>
             </Reveal>
 
             {/* Tile 4: Parties Mezzanine — 4 cols */}
             <Reveal delay={120} paused={motionPaused} className="md:col-span-4 h-full">
-              <article className="group hover-lift relative aspect-[2000/1116] md:h-full md:min-h-60 w-full overflow-hidden rounded-2xl bg-inverse">
-                <img
-                  src={venuePhotos.birthdayMezzanine}
-                  alt={galleryPhotos[2].alt[lang]}
-                  width={2000}
-                  height={1116}
-                  loading="lazy"
-                  decoding="async"
-                  className="photo-zoom h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/40 to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => setDrawerItem(drawerPayloads.parties)}
-                  aria-label={
-                    lang === 'en' ? 'Open Party Mezzanine details' : 'פתח פרטים על מרפסת מסיבות'
-                  }
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 space-y-1">
-                  <h3 className="font-display text-xl font-extrabold text-ink-inverse">
-                    {lang === 'en' ? 'Party Mezzanine' : 'מרפסת מסיבות ואירועים'}
-                  </h3>
-                  <p className="text-sm text-ink-inverse-muted tabular">
-                    {lang === 'en' ? (
-                      'Birthdays ₪2,000 · Bar Mitzvah ₪6,000'
-                    ) : (
-                      <>
-                        ימי הולדת <span dir="ltr" className="inline-block">₪2,000</span> · בר מצווה{' '}
-                        <span dir="ltr" className="inline-block">₪6,000</span>
-                      </>
-                    )}
-                  </p>
-                </div>
-              </article>
+              <TiltStage paused={motionPaused} className="h-full">
+                <article className="group relative aspect-[2000/1116] md:h-full md:min-h-60 w-full overflow-hidden rounded-2xl bg-inverse">
+                  <img
+                    src={venuePhotos.birthdayMezzanine}
+                    alt={galleryPhotos[2].alt[lang]}
+                    width={2000}
+                    height={1116}
+                    loading="lazy"
+                    decoding="async"
+                    className="photo-zoom h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/95 via-inverse/40 to-transparent" />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem(drawerPayloads.parties)}
+                    aria-label={
+                      lang === 'en' ? 'Open Party Mezzanine details' : 'פתח פרטים על מרפסת מסיבות'
+                    }
+                    className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:outline-gold focus-visible:-outline-offset-4"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 space-y-1">
+                    <h3 className="font-display text-xl font-extrabold text-ink-inverse">
+                      {lang === 'en' ? 'Party Mezzanine' : 'מרפסת מסיבות ואירועים'}
+                    </h3>
+                    <p className="text-sm text-ink-inverse-muted tabular">
+                      {lang === 'en' ? (
+                        'Birthdays ₪2,000 · Bar Mitzvah ₪6,000'
+                      ) : (
+                        <>
+                          ימי הולדת <span dir="ltr" className="inline-block">₪2,000</span> · בר מצווה{' '}
+                          <span dir="ltr" className="inline-block">₪6,000</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </article>
+              </TiltStage>
             </Reveal>
 
             {/* Tile 5: Glatt Kosher Kitchen & Bar — 4 cols Pine tonal block */}
             <Reveal delay={150} paused={motionPaused} className="md:col-span-4 h-full">
-              <button
-                type="button"
-                onClick={() => onNavigate('food-bar')}
-                className="surface-pine-band pressable hover-lift flex h-full min-h-60 w-full flex-col justify-between rounded-2xl p-6 text-start"
-              >
-                <UtensilsCrossed className="h-7 w-7 text-gold" aria-hidden="true" />
-                <div className="space-y-2">
-                  <h3 className="font-display text-xl font-extrabold text-ink-inverse">
-                    {lang === 'en' ? 'Glatt Kosher Kitchen & Bar' : 'מטבח בשרי גלאט כשר ובר'}
-                  </h3>
-                  <p className="text-sm text-ink-inverse/85 tabular">
-                    {lang === 'en'
-                      ? 'Burgers ₪55, combos ₪60, hot dogs ₪35, beer & wine — certified by Moatza Datit Golan.'
-                      : 'המבורגר ₪55, ארוחה ₪60, נקניקייה ₪35, בירה ויין — בהשגחת המועצה הדתית גולן.'}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-2 text-sm font-bold text-gold pt-2">
-                  <span>{lang === 'en' ? 'See full menu' : 'לתפריט המלא'}</span>
-                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-                </span>
-              </button>
+              <TiltStage paused={motionPaused} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('food-bar')}
+                  className="surface-pine-band pressable flex h-full min-h-60 w-full flex-col justify-between rounded-2xl p-6 text-start"
+                >
+                  <UtensilsCrossed className="h-7 w-7 text-gold" aria-hidden="true" />
+                  <div className="space-y-2">
+                    <h3 className="font-display text-xl font-extrabold text-ink-inverse">
+                      {lang === 'en' ? 'Glatt Kosher Kitchen & Bar' : 'מטבח בשרי גלאט כשר ובר'}
+                    </h3>
+                    <p className="text-sm text-ink-inverse/85 tabular">
+                      {lang === 'en'
+                        ? 'Burgers ₪55, combos ₪60, hot dogs ₪35, beer & wine — certified by Moatza Datit Golan.'
+                        : 'המבורגר ₪55, ארוחה ₪60, נקניקייה ₪35, בירה ויין — בהשגחת המועצה הדתית גולן.'}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 text-sm font-bold text-gold pt-2">
+                    <span>{lang === 'en' ? 'See full menu' : 'לתפריט המלא'}</span>
+                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </span>
+                </button>
+              </TiltStage>
             </Reveal>
           </div>
         </div>
       </SectionBand>
 
-      {/* ===== 4. ZIGZAG ATTRACTION SPOTLIGHTS ===== */}
+      {/* ===== 5. INTERACTIVE PHYSICS BOWLING LANE MINI-STAGE ===== */}
+      <SectionBand tone="dark">
+        <Reveal paused={motionPaused}>
+          <InteractiveBowlingLane
+            lang={lang}
+            paused={motionPaused}
+            onExploreBowling={() => onNavigate('bowling')}
+          />
+        </Reveal>
+      </SectionBand>
+
+      {/* ===== 6. ZIGZAG ATTRACTION SPOTLIGHTS (SPOTLIGHT + PARALLAX) ===== */}
       <SectionBand tone="container">
         <div className="space-y-16 sm:space-y-24">
           {/* Row 1: Bowling */}
@@ -764,7 +632,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </Reveal>
           </div>
 
-          {/* Row 2: Laser Tag Interactive Angle Crossfade */}
+          {/* Row 2: Laser Tag Interactive Pointer Lantern Spotlight + Iris Angle Switcher */}
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <Reveal paused={motionPaused} className="lg:col-span-5 lg:order-1 order-2 space-y-5">
               <h2
@@ -775,8 +643,8 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
               </h2>
               <p className="text-base text-muted leading-relaxed">
                 {lang === 'en'
-                  ? 'Professional vests, phasers, electronic scoring, and more than 17 game modes — right here in Katzrin, no long drive required.'
-                  : 'אפודים מקצועיים, רובי לייזר, ניקוד אלקטרוני ויותר מ-17 מצבי משחק — ממש כאן בקצרין, בלי נסיעה ארוכה.'}
+                  ? 'Professional vests, phasers, electronic scoring, and more than 17 game modes — right here in Katzrin, no long drive required. Hover the arena to sweep the lantern.'
+                  : 'אפודים מקצועיים, רובי לייזר, ניקוד אלקטרוני ויותר מ-17 מצבי משחק — ממש כאן בקצרין. העבירו עכבר מעל התמונה כדי להאיר את הזירה.'}
               </p>
 
               <Tabs
@@ -796,7 +664,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </Reveal>
 
             <div className="lg:col-span-7 lg:order-2 order-1">
-              <div className="relative aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
+              <SpotlightFrame paused={motionPaused} className="aspect-[2000/1116] rounded-2xl bg-inverse">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={activeLaser.id}
@@ -804,14 +672,18 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
                     alt={activeLaser.alt}
                     width={2000}
                     height={1116}
-                    initial={{ opacity: 0.25, scale: disableMotion ? 1 : 1.03 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={
+                      disableMotion
+                        ? { opacity: 0.4 }
+                        : { opacity: 0.25, clipPath: 'circle(24% at 50% 50%)', scale: 1.04 }
+                    }
+                    animate={{ opacity: 1, clipPath: 'circle(125% at 50% 50%)', scale: 1 }}
                     exit={{ opacity: 0.25 }}
-                    transition={{ duration: 0.26, ease: EASE_OUT }}
+                    transition={{ duration: 0.42, ease: EASE_OUT }}
                     className="h-full w-full object-cover"
                   />
                 </AnimatePresence>
-              </div>
+              </SpotlightFrame>
             </div>
           </div>
 
@@ -848,7 +720,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </div>
       </SectionBand>
 
-      {/* ===== 5. CLEAR RATES LEDGER & LIVE VISIT ESTIMATOR ===== */}
+      {/* ===== 7. CLEAR RATES LEDGER & LIVE VISIT ESTIMATOR ===== */}
       <SectionBand tone="canvas">
         <div className="space-y-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -955,7 +827,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </div>
       </SectionBand>
 
-      {/* ===== 6. EDITORIAL ASYMMETRIC GALLERY (ALL 6 REAL PHOTOS) ===== */}
+      {/* ===== 8. SCROLL-DRIVEN HORIZONTAL VENUE FILMSTRIP (ALL 6 REAL PHOTOS) ===== */}
       <SectionBand tone="dark">
         <div className="space-y-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -969,8 +841,8 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
               </h2>
               <p className="text-base text-ink-inverse-muted">
                 {lang === 'en'
-                  ? 'Open any photo full screen — use arrow keys to browse.'
-                  : 'פתחו כל תמונה במסך מלא ועברו בין התמונות עם מקשי החצים.'}
+                  ? 'Swipe or scroll through the lodge, or tap any photo to open full screen.'
+                  : 'גללו אופקית במתחם, או לחצו על כל תמונה לתצוגה במסך מלא.'}
               </p>
             </div>
 
@@ -1005,9 +877,14 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-12">
+          <div
+            role="region"
+            aria-label={lang === 'en' ? 'Venue photo filmstrip' : 'גלריית תמונות המתחם'}
+            tabIndex={0}
+            className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 no-scrollbar focus-visible:outline-gold"
+          >
             <AnimatePresence mode="popLayout">
-              {filteredPhotos.map((photo, idx) => (
+              {filteredPhotos.map((photo) => (
                 <motion.button
                   key={photo.id}
                   layout
@@ -1017,11 +894,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.22, ease: EASE_OUT }}
                   onClick={() => setLightboxId(photo.id)}
-                  className={`group relative overflow-hidden rounded-2xl bg-inverse-elev text-start focus-visible:outline-gold ${masonrySpan(idx)} ${
-                    galleryFilter === 'all' && idx === 5
-                      ? 'aspect-[2000/1116] lg:aspect-[21/8]'
-                      : 'aspect-[2000/1116]'
-                  }`}
+                  className="filmstrip-card group relative shrink-0 snap-center w-[84vw] sm:w-[460px] lg:w-[540px] aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse-elev text-start focus-visible:outline-gold"
                 >
                   <img
                     src={photo.src}
@@ -1032,7 +905,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
                     decoding="async"
                     className="photo-zoom h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-inverse/90 via-inverse/25 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-inverse/90 via-inverse/20 to-transparent" />
                   <span className="absolute top-3 end-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse/80 text-ink-inverse">
                     <Expand className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -1051,22 +924,23 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </div>
       </SectionBand>
 
-      {/* ===== 7. CELEBRATIONS & COMMUNITY LEDGER (ASYMMETRIC 7/5 — ZERO 3-CARD TRIO) ===== */}
+      {/* ===== 9. CELEBRATIONS & COMMUNITY LEDGER ===== */}
       <SectionBand tone="pine">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          {/* 7-col featured mezzanine party showcase */}
           <Reveal paused={motionPaused} className="lg:col-span-7 space-y-5">
-            <div className="aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
-              <img
-                src={venuePhotos.birthdayMezzanine}
-                alt={galleryPhotos[2].alt[lang]}
-                width={2000}
-                height={1116}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <ScrollCurtain paused={motionPaused}>
+              <div className="aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
+                <img
+                  src={venuePhotos.birthdayMezzanine}
+                  alt={galleryPhotos[2].alt[lang]}
+                  width={2000}
+                  height={1116}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </ScrollCurtain>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2 max-w-lg">
                 <h2
@@ -1088,7 +962,6 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          {/* 5-col ruled community ledger */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-2">
               <h3 className="font-display text-2xl font-extrabold text-gold inline-flex items-center gap-2">
@@ -1162,7 +1035,7 @@ export function HomePage({ lang, motionPaused, onNavigate }: HomePageProps) {
         </div>
       </SectionBand>
 
-      {/* ===== 8. OPENING SUMMER 2028 SCOREBOARD COUNTDOWN & BIRTHDAY CLUB ===== */}
+      {/* ===== 10. OPENING SUMMER 2028 SCOREBOARD COUNTDOWN & BIRTHDAY CLUB ===== */}
       <SectionBand tone="canvas" maxWidth="max-w-5xl">
         <CountdownBanner lang={lang} />
       </SectionBand>

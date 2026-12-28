@@ -2,8 +2,17 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, RotateCcw } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { InteractiveBowlingLane } from '../components/InteractiveBowlingLane';
 import { Button } from '../components/ui/Button';
-import { EASE_OUT, ParallaxFrame, Reveal, SPRING_PLAYFUL } from '../components/ui/Motion';
+import {
+  EASE_OUT,
+  ParallaxFrame,
+  Reveal,
+  RollingNumber,
+  SPRING_PLAYFUL,
+  SpotlightFrame,
+  TiltStage,
+} from '../components/ui/Motion';
 import { SubpageShell } from '../components/ui/Surface';
 import { Tabs } from '../components/ui/Tabs';
 import { galleryPhotos, venuePhotos } from '../data/photos';
@@ -55,6 +64,11 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
         className="aspect-[2000/1116] rounded-2xl"
       />
 
+      {/* Interactive Virtual Bowling Lane */}
+      <Reveal paused={motionPaused}>
+        <InteractiveBowlingLane lang={lang} paused={motionPaused} />
+      </Reveal>
+
       <div className="grid gap-6 md:grid-cols-2">
         <Reveal paused={motionPaused} className="rounded-2xl bg-container p-6 space-y-2">
           <h2 className="font-display text-2xl font-bold text-ink">
@@ -89,7 +103,7 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
           </p>
         </Reveal>
 
-        {/* Interactive Punch Card */}
+        {/* Interactive Punch Card with ink-stamp spring pop */}
         <Reveal delay={120} paused={motionPaused} className="surface-pine-band rounded-2xl p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
@@ -126,7 +140,10 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
                       : lang === 'en' ? `Mark game ${i + 1}` : `סמן משחק ${i + 1}`
                   }
                   aria-pressed={filled}
-                  whileTap={motionPaused ? undefined : { scale: 0.92 }}
+                  whileTap={motionPaused ? undefined : { scale: 0.88 }}
+                  animate={
+                    filled && !motionPaused ? { scale: [1, 1.12, 1] } : { scale: 1 }
+                  }
                   transition={SPRING_PLAYFUL}
                   onClick={() => setStamps(isFree ? 10 : i + 1)}
                   className={`min-h-11 aspect-square rounded-full flex items-center justify-center text-xs font-extrabold border tabular transition-colors ${
@@ -138,7 +155,11 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
                   }`}
                 >
                   {filled ? (
-                    isFree ? (lang === 'en' ? 'FREE' : 'חינם') : <Check className="h-4 w-4" aria-hidden="true" />
+                    isFree ? (
+                      lang === 'en' ? 'FREE' : 'חינם'
+                    ) : (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    )
                   ) : isFree ? (
                     '11'
                   ) : (
@@ -148,6 +169,22 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
               );
             })}
           </div>
+
+          <AnimatePresence>
+            {stamps >= 10 && (
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={SPRING_PLAYFUL}
+                className="text-sm font-bold text-gold"
+              >
+                {lang === 'en'
+                  ? 'Card full — your 11th game is on the house!'
+                  : 'הכרטיסייה מלאה — המשחק ה-11 עלינו!'}
+              </motion.p>
+            )}
+          </AnimatePresence>
         </Reveal>
       </div>
 
@@ -159,6 +196,28 @@ export function BowlingPage({ lang, motionPaused, onNavigate }: PageProps) {
 }
 
 export function VRArenaPage({ lang, motionPaused, onNavigate }: PageProps) {
+  const [players, setPlayers] = useState(4);
+  const [bundle, setBundle] = useState<'single' | 'three'>('single');
+  const unitPrice = bundle === 'single' ? 45 : 110;
+  const totalPrice = unitPrice * players;
+
+  const missionTypes = [
+    {
+      title: lang === 'en' ? 'Cooperative Missions' : 'משימות שיתופיות',
+      copy:
+        lang === 'en'
+          ? 'Work as one crew inside fast-paced virtual worlds where communication clears every stage.'
+          : 'פועלים כצוות אחד בעולמות וירטואליים מהירים שבהם תקשורת מנצחת כל שלב.',
+    },
+    {
+      title: lang === 'en' ? 'Head-to-Head Battles' : 'קרבות ראש בראש',
+      copy:
+        lang === 'en'
+          ? 'Friendly rounds built for bragging rights with friends, coworkers, and visiting units.'
+          : 'סבבים תחרותיים וחברותיים עם חברים, צוותי עבודה ויחידות.',
+    },
+  ];
+
   return (
     <SubpageShell>
       <Breadcrumbs
@@ -193,6 +252,79 @@ export function VRArenaPage({ lang, motionPaused, onNavigate }: PageProps) {
         alt={galleryPhotos[3].alt[lang]}
         className="aspect-[2000/1116] rounded-2xl"
       />
+
+      {/* Interactive Squad Session Calculator with RollingNumber */}
+      <Reveal paused={motionPaused} className="surface-dark scoreboard-dot-grid rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl font-extrabold text-gold">
+              {lang === 'en' ? 'Build your VR session' : 'תכננו את סשן ה-VR'}
+            </h2>
+            <p className="text-sm text-ink-inverse-muted">
+              {lang === 'en'
+                ? '15-minute virtual rounds for ages 8–99.'
+                : 'סבבים וירטואליים של 15 דקות לגילאי 8–99.'}
+            </p>
+          </div>
+          <Tabs
+            dark
+            layoutId="vrBundleSwitch"
+            label={lang === 'en' ? 'Session pack' : 'סוג חבילה'}
+            value={bundle}
+            onChange={setBundle}
+            options={[
+              { value: 'single', label: lang === 'en' ? '1 game (₪45)' : 'משחק 1 (₪45)' },
+              { value: 'three', label: lang === 'en' ? '3 games (₪110)' : '3 משחקים (₪110)' },
+            ]}
+          />
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-12 md:items-center">
+          <div className="md:col-span-8 space-y-2">
+            <div className="flex items-center justify-between text-sm font-bold text-ink-inverse">
+              <label htmlFor="gl-vr-players">
+                {lang === 'en' ? 'Players in your squad' : 'כמות שחקנים בסשן'}
+              </label>
+              <span className="tabular text-gold">
+                <RollingNumber value={players} /> / 6
+              </span>
+            </div>
+            <input
+              id="gl-vr-players"
+              type="range"
+              min={1}
+              max={6}
+              value={players}
+              onChange={(e) => setPlayers(Number(e.target.value))}
+              style={{ '--range-track': 'var(--surface-inverse-elev)' } as React.CSSProperties}
+              className="gl-range"
+            />
+          </div>
+
+          <div className="md:col-span-4 rounded-xl bg-inverse-elev border border-hairline-inverse p-5 text-center md:text-end">
+            <p className="text-xs font-semibold text-ink-inverse-muted">
+              {lang === 'en' ? 'Group total' : 'סה״כ לקבוצה'}
+            </p>
+            <p className="font-display text-4xl font-extrabold text-gold tabular">
+              <RollingNumber value={`₪${totalPrice}`} />
+            </p>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* Two asymmetric mission archetype cards with 3D TiltStage */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {missionTypes.map((m, idx) => (
+          <Reveal key={m.title} delay={idx * 70} paused={motionPaused}>
+            <TiltStage paused={motionPaused} maxTilt={4}>
+              <div className="h-full rounded-2xl bg-container p-6 space-y-2">
+                <h2 className="font-display text-2xl font-bold text-ink">{m.title}</h2>
+                <p className="text-base text-muted leading-relaxed">{m.copy}</p>
+              </div>
+            </TiltStage>
+          </Reveal>
+        ))}
+      </div>
 
       <dl className="grid gap-6 sm:grid-cols-3 rounded-2xl bg-container p-6 tabular">
         <div className="space-y-1">
@@ -301,7 +433,7 @@ export function LaserTagPage({ lang, motionPaused, onNavigate }: PageProps) {
           options={viewTabs.map((t) => ({ value: t.id, label: t.label }))}
         />
 
-        <div className="relative aspect-[2000/1116] overflow-hidden rounded-2xl bg-inverse">
+        <SpotlightFrame paused={motionPaused} className="aspect-[2000/1116] rounded-2xl bg-inverse">
           <AnimatePresence mode="wait">
             <motion.img
               key={activePhoto.id}
@@ -309,14 +441,18 @@ export function LaserTagPage({ lang, motionPaused, onNavigate }: PageProps) {
               alt={activePhoto.alt}
               width={2000}
               height={1116}
-              initial={{ opacity: 0.25, scale: motionPaused ? 1 : 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={
+                motionPaused
+                  ? { opacity: 0.4 }
+                  : { opacity: 0.25, clipPath: 'circle(24% at 50% 50%)', scale: 1.04 }
+              }
+              animate={{ opacity: 1, clipPath: 'circle(125% at 50% 50%)', scale: 1 }}
               exit={{ opacity: 0.25 }}
-              transition={{ duration: 0.26, ease: EASE_OUT }}
+              transition={{ duration: 0.42, ease: EASE_OUT }}
               className="h-full w-full object-cover"
             />
           </AnimatePresence>
-        </div>
+        </SpotlightFrame>
       </div>
 
       <div className="rounded-2xl bg-container p-6 space-y-6">

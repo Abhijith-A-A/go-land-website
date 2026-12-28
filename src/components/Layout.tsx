@@ -127,13 +127,13 @@ export function Layout({
           {lang === 'en' ? 'Skip to main content' : 'דלג לתוכן הראשי'}
         </a>
 
-        {/* Floating detached navigation pill */}
+        {/* Floating detached navigation pill (smoothly compacts on scroll) */}
         <header className="sticky top-0 z-(--z-header) px-3 sm:px-6 pt-3 pointer-events-none">
           <div
-            className={`pointer-events-auto mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 rounded-full px-3 sm:px-4 transition-colors duration-200 ${
+            className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full px-3 sm:px-4 transition-all duration-200 ${
               scrolled
-                ? 'bg-elevated/95 backdrop-blur-md shadow-elev-1'
-                : 'bg-elevated/90 backdrop-blur-md shadow-elev-1'
+                ? 'min-h-14 bg-elevated/96 backdrop-blur-md shadow-elev-2'
+                : 'min-h-16 bg-elevated/90 backdrop-blur-md shadow-elev-1'
             }`}
           >
             <button
@@ -314,10 +314,10 @@ export function Layout({
         </header>
 
         <main id="main-content" className="flex-1 w-full pb-24 xl:pb-0">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${page}-${lang}`}
-              initial={{ opacity: 0, y: motionPaused ? 0 : 8 }}
+              initial={{ opacity: 0.92, y: motionPaused ? 0 : 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}

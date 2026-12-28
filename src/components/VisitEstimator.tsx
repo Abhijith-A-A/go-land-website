@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { RollingNumber } from './ui/Motion';
 import { Minus, Plus, ShieldCheck } from 'lucide-react';
-import { EASE_OUT } from './ui/Motion';
 import { Tabs } from './ui/Tabs';
 import { Button } from './ui/Button';
 import type { PageId } from '../data/nav';
@@ -90,7 +89,7 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
               <span className="min-w-8 text-center font-display text-xl font-extrabold text-ink tabular">
-                {players}
+                <RollingNumber value={players} />
               </span>
               <button
                 type="button"
@@ -224,15 +223,9 @@ export function VisitEstimator({ lang, onNavigate }: VisitEstimatorProps) {
             <p className="text-sm font-semibold text-ink-inverse-muted">
               {lang === 'en' ? 'Estimated total' : 'סה״כ משוער'}
             </p>
-            <motion.p
-              key={totalFinal}
-              initial={{ opacity: 0.45, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="font-display text-5xl font-extrabold text-gold tabular leading-none"
-            >
-              ₪{fmt.format(totalFinal)}
-            </motion.p>
+            <p className="font-display text-5xl font-extrabold text-gold tabular leading-none">
+              <RollingNumber value={`₪${fmt.format(totalFinal)}`} />
+            </p>
             <p className="text-sm text-ink-inverse-muted tabular">
               {lang === 'en'
                 ? `${players} × ₪${fmt.format(idf ? Math.round(rawPerPerson * 0.7) : rawPerPerson)} / person`
